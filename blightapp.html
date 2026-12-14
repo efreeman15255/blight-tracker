@@ -32,7 +32,12 @@ var CONFIG = {
   extraLayers: [
     { title: "Parcel boundaries",
       url: "https://services5.arcgis.com/P4wLr24CKpw9X4c3/arcgis/rest/services/Brownsville_Blight_WFL1/FeatureServer/1",
-      minScale: 50000, outline: "#3d4a56", visible: true }
+      minScale: 50000, outline: "#3d4a56", visible: true },
+    // Downtown focus mask: keeps the layer's own symbology from ArcGIS Online. Listed after the
+    // parcels so it also mutes parcels outside downtown, while survey points always stay on top.
+    { title: "Downtown focus area (mask)",
+      url: "https://services5.arcgis.com/P4wLr24CKpw9X4c3/arcgis/rest/services/Brownsville_Blight_WFL1/FeatureServer/4",
+      minScale: 0, visible: true }
   ],
   center: [-97.4975, 25.9017],
   zoom: 12,
@@ -221,15 +226,18 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
 #demoTag{position:fixed;inset-block-end:10px;inset-inline-start:10px;z-index:50;background:#fff6e5;color:#5c4100;border:1px solid #f0c674;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
 
 .tw{max-height:420px;resize:vertical;min-height:120px}
-.tsize{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.tsize button{background:var(--panel);border:0;border-inline-start:1px solid var(--line);padding:4px 9px;font-size:12px;cursor:pointer;color:var(--ink)}
+.tsize{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+.tsize button{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:0;border-inline-start:1px solid var(--line);padding:0 11px;height:30px;font-family:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;color:var(--muted);transition:background .15s,color .15s}
+.tsize button:hover{background:var(--panel2);color:var(--ink)}
+.tsize button svg{flex:none;opacity:.85}
+.tsize button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .tsize button:first-child{border-inline-start:0}
-.tsize button[aria-pressed=true]{background:var(--brand2);color:#fff}
+.tsize button[aria-pressed=true]{background:var(--brand2);color:#fff}.tsize button[aria-pressed=true] svg{opacity:1}
 #v-map.t-min .tw{display:none}
 #v-map.t-min #viewDiv{height:calc(100vh - 290px);min-height:440px}
 #v-map.t-max .tw{max-height:none;resize:none}
 #v-map.t-max #viewDiv{height:220px}
-.lh .tg2{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.lh .tg2{margin-inline-start:auto;display:flex;gap:8px;align-items:center}.lh .tg2 .btn.sm{height:32px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -281,7 +289,7 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
     <div id="chips" aria-label="Active filters"></div>
     <div class="view on" id="v-map" role="tabpanel">
       <div class="mapwrap"><div id="viewDiv" aria-label="Map of surveyed properties"></div><div class="legend" id="legend"></div></div>
-      <div class="lh"><h2>Surveyed properties</h2><span class="m" id="count"></span><span class="tg2"><span class="tsize" role="group" aria-label="Table size"><button type="button" data-ts="min" aria-pressed="false" title="Collapse the table and enlarge the map">▁ Collapse</button><button type="button" data-ts="mid" aria-pressed="true" title="Default size">▄ Default</button><button type="button" data-ts="max" aria-pressed="false" title="Expand the table and shrink the map">█ Expand</button></span><button class="btn sm" id="csv" type="button">Export CSV</button></span></div>
+      <div class="lh"><h2>Surveyed properties</h2><span class="m" id="count"></span><span class="tg2"><span class="tsize" role="group" aria-label="Table size"><button type="button" data-ts="min" aria-pressed="false" title="Collapse the table and enlarge the map"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 11h12"/></svg><span>Collapse</span></button><button type="button" data-ts="mid" aria-pressed="true" title="Default size"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 8h12"/></svg><span>Default</span></button><button type="button" data-ts="max" aria-pressed="false" title="Expand the table and shrink the map"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 5h12"/></svg><span>Expand</span></button></span><button class="btn sm" id="csv" type="button">Export CSV</button></span></div>
       <div class="tw"><table><caption class="sr">Surveyed properties matching current filters</caption><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
     <div class="view" id="v-board" role="tabpanel"><div class="board" id="board"></div></div>
