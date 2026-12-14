@@ -30,9 +30,9 @@ var CONFIG = {
   // minScale: only draw when zoomed in closer than 1:minScale (keeps big layers fast). 0 = always.
   // outline: border color for polygon layers. visible: true/false when the app opens.
   extraLayers: [
-    { title: "Parcel boundaries (City of Brownsville GIS)",
-      url: "https://gis.cob.us/arcgis/rest/services/COB/CCAD_Parcels_March2023/MapServer/0",
-      minScale: 20000, outline: "#5b6670", visible: true }
+    { title: "Parcel boundaries",
+      url: "https://services5.arcgis.com/P4wLr24CKpw9X4c3/arcgis/rest/services/Brownsville_Blight_WFL1/FeatureServer/1",
+      minScale: 50000, outline: "#3d4a56", visible: true }
   ],
   center: [-97.4975, 25.9017],
   zoom: 12,
@@ -319,7 +319,13 @@ require([
   async function makeExtra(cfg) {
     let lyr;
     if (cfg.itemId) lyr = await Layer.fromPortalItem({ portalItem: { id: cfg.itemId, portal: { url: C.portalUrl } } });
-    else if (/\/(Feature|Map)Server\/\d+\/?$/i.test(cfg.url || "")) lyr = new FeatureLayer({ url: cfg.url });
+    else if (/\/MapServer\/\d+\/?$/i.test(cfg.url || "")) {
+      // Map service layer: let the server draw it (works even when the service doesn't allow feature queries)
+      const m = cfg.url.match(/^(.*\/MapServer)\/(\d+)\/?$/i), sub = { id: +m[2], visible: true };
+      if (cfg.outline) sub.renderer = { type: "simple", symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: cfg.outline, width: 0.75 } } };
+      lyr = new MapImageLayer({ url: m[1], sublayers: [sub] });
+    }
+    else if (/\/FeatureServer\/\d+\/?$/i.test(cfg.url || "")) lyr = new FeatureLayer({ url: cfg.url });
     else if (/\/MapServer\/?$/i.test(cfg.url || "")) lyr = new MapImageLayer({ url: cfg.url });
     else lyr = new FeatureLayer({ url: cfg.url });
     if (cfg.title) lyr.title = cfg.title;
