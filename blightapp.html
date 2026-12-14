@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blight Tracker · City of Brownsville</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/light/main.css">
+<script src="https://js.arcgis.com/4.33/"></script>
+<script>
+/* =====================================================================
+   SETTINGS — the only part you normally edit
+   ===================================================================== */
+var CONFIG = {
+  portalUrl: "https://government-admin.maps.arcgis.com",
+  itemId: "a955a0fff65b48e8b7289f1de3a5c576",
+  appId: "",                       // paste your App ID between the quotes (sign-in step)
+  title: "Blight Tracker",
+  subtitle: "City of Brownsville · Code Compliance",
+  basemap: "gray-vector",
+  center: [-97.4975, 25.9017],
+  zoom: 12,
+
+  // App concept -> field name in the layer
+  fields: {
+    address: "SITUS_ADDR", parcel: "PROP_ID", geoId: "GEO_ID", owner: "OWNER_NAME",
+    district: "DISTRICT", planArea: "PLAN_AREA", landUse: "LAND_USE", occupancy: "OCCUPANCY",
+    condition: "COND_LABEL", grade: "GRADE", score: "PROP_SCORE", priority: "PRIORITY",
+    recAction: "REC_ACTION", surveyed: "SURVEY_DT", inspector: "INSPECTOR", notes: "NOTES",
+    dangerous: "DANGEROUS", immediate: "IMMED_INSP", openCase: "OPEN_CASE",
+    // Mitigation tracking fields (add these to the layer to turn on case tracking)
+    status: "MIT_STATUS", assigned: "MIT_ASSIGN", due: "MIT_DUE", cost: "MIT_COST", log: "MIT_LOG"
+  },
+
+  // Checkbox filters, in the order shown. "__issues" = the observed-issues group.
+  checkboxFilters: [
+    ["COND_LABEL", "Condition"], ["PRIORITY", "Priority"], ["MIT_STATUS", "Mitigation status"],
+    ["__issues", "Observed issues (any)"],
+    ["GRADE", "Grade"], ["REC_ACTION", "Recommended action"], ["DANGEROUS", "Dangerous"],
+    ["IMMED_INSP", "Immediate inspection"], ["OPEN_CASE", "Open code case"],
+    ["DISTRICT", "District"], ["PLAN_AREA", "Planning area"], ["HIST_DIST", "Historic district"],
+    ["ZONING", "Zoning"], ["LAND_USE", "Land use"], ["CONST_TYPE", "Construction type"],
+    ["OCCUPANCY", "Occupancy"], ["USPS_VAC", "USPS vacant"], ["FOR_SALE", "For sale"],
+    ["OWNER_OCC", "Owner occupied"], ["OWNER_TYPE", "Owner type"], ["OWNER_LOC", "Owner location"],
+    ["TAX_DELINQ", "Tax delinquent"], ["INSPECTOR", "Inspector"], ["MIT_ASSIGN", "Assigned to"]
+  ],
+
+  // Observed-issue yes/no fields
+  issues: [
+    ["OVERGROWN", "Overgrown vegetation"], ["DUMPING", "Dumping / debris"], ["GRAFFITI", "Graffiti"],
+    ["BOARDED", "Boarded"], ["OPEN_TRESP", "Open to trespass"], ["FIRE_DMG", "Fire damage"],
+    ["INOP_VEH", "Inoperable vehicle"], ["STAND_WATR", "Standing water"],
+    ["PEST_EVID", "Pest evidence"], ["BRKN_FENCE", "Broken fence"]
+  ],
+  yesValues: ["YES", "Y", "TRUE", "T", "1", "X", "OPEN"],
+
+  // Min / max filters for number fields
+  rangeFilters: [
+    ["PROP_SCORE", "Property score"], ["BLIGHT_PTS", "Blight points"], ["CODE_VIOL", "Code violations"],
+    ["VACANT_MOS", "Months vacant"], ["YR_BUILT", "Year built"], ["TAX_OWED", "Taxes owed ($)"],
+    ["DELINQ_YRS", "Years delinquent"], ["MKT_VAL", "Market value ($)"], ["MIT_COST", "Est. abatement cost ($)"]
+  ],
+  moneyFields: ["TAX_OWED", "MKT_VAL", "LAND_VAL", "IMPR_VAL", "SALE_PRICE", "MIT_COST"],
+  plainNumbers: ["PROP_ID", "YR_BUILT", "TAX_YEAR", "OBJECTID"],
+
+  // Detail panel
+  propertyInfo: [
+    ["OWNER_NAME", "Owner"], ["OWNER_TYPE", "Owner type"], ["OWNER_OCC", "Owner occupied"],
+    ["LAND_USE", "Land use"], ["ZONING", "Zoning"], ["DISTRICT", "District"], ["PLAN_AREA", "Planning area"],
+    ["HIST_DIST", "Historic district"], ["SUBDIV", "Subdivision"], ["YR_BUILT", "Year built"],
+    ["BLDG_SQFT", "Building sq ft"], ["ACRES", "Acres"], ["OCCUPANCY", "Occupancy"], ["VACANT_MOS", "Months vacant"],
+    ["USPS_VAC", "USPS vacant"], ["FOR_SALE", "For sale"], ["MKT_VAL", "Market value"],
+    ["TAX_DELINQ", "Tax delinquent"], ["DELINQ_YRS", "Years delinquent"], ["TAX_OWED", "Taxes owed"]
+  ],
+  surveyInfo: [
+    ["SURVEY_DT", "Surveyed"], ["INSPECTOR", "Inspector"], ["COND_LABEL", "Condition"], ["GRADE", "Grade"],
+    ["PROP_SCORE", "Property score"], ["BLIGHT_PTS", "Blight points"], ["MAX_PTS", "Max points"],
+    ["PRIORITY", "Priority"], ["REC_ACTION", "Recommended action"], ["DANGEROUS", "Dangerous"],
+    ["IMMED_INSP", "Immediate inspection"], ["OPEN_CASE", "Open code case"], ["CODE_VIOL", "Code violations"]
+  ],
+  componentRatings: [
+    ["STRUCT_CND", "Structure"], ["ROOF_COND", "Roof"], ["FACADE_CND", "Facade"], ["WINDOW_CND", "Windows"],
+    ["PAINT_COND", "Paint"], ["GUTTER_CND", "Gutters"], ["AWNING_CND", "Awning"], ["SIGN_COND", "Signage"],
+    ["SIDEWALK_CN", "Sidewalk"], ["LOT_COND", "Lot"]
+  ],
+
+  // Mitigation workflow
+  statuses: ["Not Started", "Notice Issued", "In Progress", "On Hold", "Abated", "Closed - No Action"],
+  closedStatuses: ["Abated", "Closed - No Action"],
+  boardLanes: ["Not Started", "Notice Issued", "In Progress", "On Hold", "Abated"],
+  staff: [],                        // optional names to suggest in "Assigned to"
+
+  // Saved filters (chips at top of filter panel)
+  presets: [
+    { name: "Dangerous", yes: ["DANGEROUS"] },
+    { name: "Immediate inspection", yes: ["IMMED_INSP"] },
+    { name: "Vacant & tax delinquent", yes: ["USPS_VAC", "TAX_DELINQ"] },
+    { name: "Open code case", yes: ["OPEN_CASE"] },
+    { name: "Past due", flag: "overdue" },
+    { name: "Unassigned", flag: "unassigned" }
+  ]
+};
+</script>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--panel2:#f9fafb;--line:#e3e7ec;--ink:#14202b;--muted:#56636f;
+--brand:#0b3d5c;--brand2:#0f5c86;--warn:#b8401f;--focus:#1f7ae0;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--panel);padding:8px 12px;z-index:50;border-radius:6px}.skip:focus{left:8px}
+header{display:flex;align-items:center;gap:18px;height:56px;padding:0 18px;background:var(--brand);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+.brand small{display:block;font-weight:400;opacity:.8;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+nav{display:flex;gap:4px;margin-left:12px}
+nav button{background:none;border:0;color:#d6e6f2;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:500}
+nav button:hover{background:rgba(255,255,255,.08);color:#fff}nav button[aria-selected=true]{background:rgba(255,255,255,.16);color:#fff}
+.hsearch{margin-left:auto}#q{width:300px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 10px;color:#fff}
+#q::placeholder{color:#c6d7e4}#user{font-size:12px;color:#d6e6f2;white-space:nowrap}
+#busy{position:fixed;top:56px;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#3a9bd5,transparent);background-size:50% 100%;animation:b 1s linear infinite;display:none;z-index:40}
+@keyframes b{from{background-position:-50% 0}to{background-position:150% 0}}
+.shell{display:grid;grid-template-columns:290px 1fr 390px;height:calc(100vh - 56px)}
+aside.f{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:14px 14px 30px}
+section.work{overflow:auto;display:flex;flex-direction:column;min-width:0}
+aside.d{background:var(--panel);border-left:1px solid var(--line);overflow:auto}
+.fh{display:flex;justify-content:space-between;align-items:center}.fh h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0}
+.link{background:none;border:0;color:var(--brand2);cursor:pointer;font-weight:600;font-size:12px;padding:2px 4px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand2);border-color:var(--brand2);color:#fff}
+details.fg{border-top:1px solid var(--line);padding:8px 0}
+details.fg summary{cursor:pointer;font-weight:600;font-size:13px;display:flex;justify-content:space-between;align-items:center;list-style:none;padding:3px 0}
+details.fg summary::-webkit-details-marker{display:none}
+details.fg summary .chev{color:var(--muted);transition:transform .15s;display:inline-block}details.fg[open] summary .chev{transform:rotate(90deg)}
+.cnt{font-size:11px;background:var(--brand2);color:#fff;border-radius:999px;padding:0 7px;line-height:18px;margin-right:6px}
+.opts{max-height:260px;overflow:auto;margin-top:4px}
+.opt{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 4px;border-radius:5px;cursor:pointer}
+.opt:hover{background:var(--panel2)}.opt input{accent-color:var(--brand2)}.opt .n{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.rg{display:flex;gap:6px;margin:4px 0 8px}.rg label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;flex:1;gap:2px}
+.rgl{font-size:12px;font-weight:600;margin-top:6px}
+.inp{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:6px 8px}
+.tg{display:flex;gap:8px;font-size:13px;margin-top:8px;cursor:pointer;align-items:center}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:118px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.15}.kpi span{font-size:12px;color:var(--muted)}.kpi.warn b{color:var(--warn)}
+#chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;font-size:12px}
+.fchip button{border:0;background:var(--panel2);border-radius:50%;width:18px;height:18px;cursor:pointer;padding:0;line-height:16px}
+.view{display:none}.view.on{display:flex;flex-direction:column}
+.mapwrap{position:relative;margin:0 18px}
+#viewDiv{height:440px;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.legend{position:absolute;bottom:12px;left:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:var(--shadow);max-height:300px;overflow:auto;max-width:280px}
+.legend .lt{font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.legend .li{display:flex;align-items:center;gap:6px;margin:2px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:4px 9px;cursor:pointer;font-size:12px}.seg button[aria-pressed=true]{background:var(--brand2);color:#fff}
+.lh{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}.lh h2{font-size:15px;margin:0}.lh .m{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:500}
+.btn:hover{background:var(--panel2)}.btn.p{background:var(--brand2);border-color:var(--brand2);color:#fff}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.tw{margin:0 18px 24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);padding:0;white-space:nowrap;font-weight:600}
+th button{all:unset;cursor:pointer;display:block;padding:9px 10px}th button:focus-visible{outline:2px solid var(--focus)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel2)}tbody tr[aria-selected=true]{background:#e3eef6}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff;margin-right:4px}
+.od{color:var(--warn);font-weight:600}.empty{padding:40px 24px;color:var(--muted);text-align:center}
+.dh{padding:16px 18px 10px;border-bottom:1px solid var(--line)}.dh h2{margin:2px 0 6px;font-size:18px}.dh .pid{font-size:12px;color:var(--muted)}
+.ds{padding:12px 18px;border-bottom:1px solid var(--line)}.ds h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:13px}dt{color:var(--muted)}dd{margin:0}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}.yes{color:var(--warn);font-weight:600}.no{color:var(--muted)}
+.rat{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}.rat div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:2px 0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.form .full{grid-column:1/-1}
+.note{background:#fff7e6;border:1px solid #f0d49b;border-radius:8px;padding:10px 12px;font-size:13px;color:#5a4300;margin:0}
+.log{list-style:none;margin:12px 0 0;padding:0;font-size:13px}.log li{border-left:2px solid var(--line);padding:0 0 10px 12px}.log .w{font-size:11px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;padding:4px 18px 24px;overflow:auto}
+.lane{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:300px}
+.lane h3{font-size:13px;margin:2px 4px 10px;display:flex;align-items:center;gap:8px}.lane h3 .c{margin-left:auto;color:var(--muted);font-weight:500}
+.qc{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 10px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.qc:hover{border-color:var(--brand2)}.qc .a{font-weight:600;font-size:13px}
+.qc .m{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-top:4px}
+.more{font-size:12px;color:var(--muted);padding:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;padding:4px 18px 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}.card h3{margin:0 0 10px;font-size:14px}
+.br{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:8px;font-size:12px;margin:5px 0}
+.br .t{height:14px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex}.br .t i{display:block;height:100%}.br .v{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin-top:6px}.key span{display:flex;align-items:center;gap:4px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:60;max-width:80vw}
+@media (max-width:1250px){.shell{grid-template-columns:250px 1fr 340px}#q{width:200px}}
+@media (forced-colors:active){.badge{border:1px solid CanvasText}}
+
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(11,29,44,.72);backdrop-filter:blur(3px);padding:16px}
+#splash[hidden]{display:none}
+#splash .card{background:var(--panel);color:var(--ink);max-inline-size:520px;inline-size:100%;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+#splash .top{background:var(--brand);color:#fff;padding:18px 22px}
+#splash .top h2{margin:0;font-size:20px}
+#splash .top p{margin:4px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#splash .body{padding:18px 22px;font-size:14px;line-height:1.55}
+#splash .notice{background:#fff6e5;border:1px solid #f0c674;border-radius:8px;padding:12px 14px;margin:0 0 12px;color:#5c4100}
+#splash ul{margin:8px 0 0;padding-inline-start:20px}
+#splash .foot{padding:0 22px 20px;display:flex;justify-content:flex-end}
+#splash button{background:var(--brand2);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+#splash button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#demoTag{position:fixed;inset-block-end:10px;inset-inline-start:10px;z-index:50;background:#fff6e5;color:#5c4100;border:1px solid #f0c674;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="splash" role="dialog" aria-modal="true" aria-labelledby="splashTitle" aria-describedby="splashBody">
+  <div class="card">
+    <div class="top"><h2 id="splashTitle">Blight Tracker: Demo Application</h2><p>Personal development project</p></div>
+    <div class="body" id="splashBody">
+      <p class="notice"><b>This is not an official City of Brownsville application.</b></p>
+      <p>This app was built only for personal learning and to show what's possible with ArcGIS.</p>
+      <ul>
+        <li>All property, owner, survey and case data shown here is <b>fictional</b>.</li>
+        <li>It does not represent real properties, people, inspections or code enforcement actions.</li>
+        <li>It is not affiliated with, endorsed by or maintained by the City of Brownsville.</li>
+      </ul>
+    </div>
+    <div class="foot"><button type="button" id="splashOk">I understand, continue</button></div>
+  </div>
+</div>
+<div id="demoTag">DEMO · Fictional data</div>
+<a class="skip" href="#work">Skip to results</a>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#fff" opacity=".14"/><path d="M8 22V13l8-6 8 6v9h-5v-5h-6v5z" fill="#fff"/><path d="M5 25h22" stroke="#f3a37b" stroke-width="2"/></svg>
+    <div><span id="appTitle">Blight Tracker</span><small id="appSub"></small></div>
+  </div>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" data-v="map" aria-selected="true" aria-controls="v-map">Survey Review</button>
+    <button role="tab" data-v="board" aria-selected="false" aria-controls="v-board">Mitigation Board</button>
+    <button role="tab" data-v="sum" aria-selected="false" aria-controls="v-sum">Summary</button>
+  </nav>
+  <div class="hsearch"><label class="sr" for="q">Search address, parcel or owner</label><input id="q" type="search" placeholder="Search address, parcel ID, owner…"></div>
+  <span id="user"></span>
+</header>
+<div id="busy"></div>
+<div class="shell">
+  <aside class="f" aria-label="Filters">
+    <div class="fh"><h2>Filters</h2><button class="link" id="clear" type="button">Clear all</button></div>
+    <div class="presets" id="presets" aria-label="Saved filters"></div>
+    <div id="groups"></div>
+    <details class="fg" id="dateBox" hidden><summary>Survey date <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="rg"><label>From<input class="inp" type="date" id="dFrom"></label><label>To<input class="inp" type="date" id="dTo"></label></div></details>
+    <details class="fg" id="rangeBox"><summary>Number ranges <span class="chev" aria-hidden="true">›</span></summary><div id="ranges"></div></details>
+    <details class="fg" id="flagBox" open hidden><summary>Case flags <span class="chev" aria-hidden="true">›</span></summary>
+      <label class="tg" id="fOverL"><input type="checkbox" id="fOver"> Mitigation past due</label>
+      <label class="tg" id="fUnasL"><input type="checkbox" id="fUnas"> Unassigned open cases</label></details>
+  </aside>
+  <section class="work" id="work" tabindex="-1" aria-label="Results">
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+    <div id="chips" aria-label="Active filters"></div>
+    <div class="view on" id="v-map" role="tabpanel">
+      <div class="mapwrap"><div id="viewDiv" aria-label="Map of surveyed properties"></div><div class="legend" id="legend"></div></div>
+      <div class="lh"><h2>Surveyed properties</h2><span class="m" id="count"></span><button class="btn sm" id="csv" type="button" style="margin-left:auto">Export CSV</button></div>
+      <div class="tw"><table><caption class="sr">Surveyed properties matching current filters</caption><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+    <div class="view" id="v-board" role="tabpanel"><div class="board" id="board"></div></div>
+    <div class="view" id="v-sum" role="tabpanel"><div class="cards" id="cards"></div></div>
+  </section>
+  <aside class="d" id="detail" aria-label="Property detail"></aside>
+</div>
+<div id="toast" role="status"></div>
+<script>
+require([
+  "esri/config", "esri/identity/OAuthInfo", "esri/identity/IdentityManager", "esri/portal/Portal",
+  "esri/Map", "esri/views/MapView", "esri/layers/FeatureLayer", "esri/widgets/Home"
+], (esriConfig, OAuthInfo, esriId, Portal, EsriMap, MapView, FeatureLayer, Home) => {
+  const C = CONFIG, $ = id => document.getElementById(id);
+  $("appTitle").textContent = C.title; $("appSub").textContent = C.subtitle;
+  document.title = C.title + " · " + C.subtitle.split("·")[0].trim();
+  esriConfig.portalUrl = C.portalUrl;
+  if (C.appId) esriId.registerOAuthInfos([new OAuthInfo({ appId: C.appId, portalUrl: C.portalUrl, popup: false })]);
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const toast = m => { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 3200); };
+  let busyN = 0; const busy = d => { busyN = Math.max(0, busyN + d); $("busy").style.display = busyN ? "block" : "none"; };
+  const sq = s => String(s).replace(/'/g, "''");
+  const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+
+  // Two layer objects: one drawn on the map (filtered), one for queries and edits (unfiltered)
+  const src = () => ({ portalItem: { id: C.itemId, portal: { url: C.portalUrl } }, outFields: ["*"] });
+  const layer = new FeatureLayer(src()), ql = new FeatureLayer(src());
+  const view = new MapView({ container: "viewDiv", map: new EsriMap({ basemap: C.basemap, layers: [layer] }), center: C.center, zoom: C.zoom, popupEnabled: false });
+  view.ui.add(new Home({ view }), "top-left");
+
+  let OID, F = {}, GROUPS = [], RANGES = [], ISSUES = [], layerView, hl = null, selected = null, canEdit = false, colorBy = null, rows = [], currentView = "map", STAFF = [];
+  const S = { q: "", sel: {}, yes: [], range: {}, dFrom: "", dTo: "", overdue: false, unassigned: false, preset: -1 };
+
+  // ---------- field helpers ----------
+  const fieldOf = n => n ? ql.getField(n) : null;
+  const real = n => fieldOf(n)?.name || null;
+  const ftype = n => { const f = fieldOf(n); if (!f) return null; if (["string", "guid", "global-id"].includes(f.type)) return "string"; if (["date", "date-only", "timestamp-offset"].includes(f.type)) return "date"; return "number"; };
+  const lit = (f, v) => ftype(f) === "string" ? `'${sq(v)}'` : Number(v);
+  const blankSQL = f => ftype(f) === "string" ? `(${f} IS NULL OR ${f} = '')` : `${f} IS NULL`;
+  const yesSQL = f => ftype(f) === "string" ? `UPPER(${f}) IN (${C.yesValues.map(v => `'${v}'`).join(",")})` : `${f} = 1`;
+  const isYes = v => v != null && C.yesValues.includes(String(v).trim().toUpperCase());
+  const openSQL = () => F.status ? `(${blankSQL(F.status)} OR ${F.status} NOT IN (${C.closedStatuses.map(s => lit(F.status, s)).join(",")}))` : "1=1";
+  const dueIsDate = () => !!F.due && ftype(F.due) === "date";
+  const overdueSQL = () => dueIsDate() ? `(${F.due} < CURRENT_DATE AND ${openSQL()})` : "1=0";
+  const isClosed = a => !!F.status && C.closedStatuses.includes(a[F.status]);
+  const nameOf = (f, v) => { if (v == null || v === "") return "—"; const d = ql.getFieldDomain(f); const c = d?.codedValues?.find(x => x.code === v); return c ? c.name : String(v); };
+  const fmtDate = v => v == null || v === "" ? "—" : new Date(v).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const isoDay = v => v == null ? "" : new Date(v).toISOString().slice(0, 10);
+  function fmt(f, v) {
+    if (v == null || v === "") return "—";
+    const t = ftype(f);
+    if (t === "date") return fmtDate(v);
+    if (t === "number") {
+      if (C.moneyFields.includes(f)) return "$" + Math.round(v).toLocaleString("en-US");
+      if (C.plainNumbers.includes(f)) return String(v);
+      return Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+    return nameOf(f, v);
+  }
+
+  // ---------- colors ----------
+  const STATUS_COLORS = { "Not Started": "#5b6670", "Notice Issued": "#6a4bb3", "In Progress": "#0f6fb0", "On Hold": "#9a6b00", "Abated": "#2e7d4f", "Closed - No Action": "#38424c" };
+  const PALETTE = ["#0f6fb0", "#b86a12", "#6a4bb3", "#2e7d4f", "#b8401f", "#5b6670", "#8a7a12", "#0e7c86", "#a8326e", "#38424c"];
+  function tone(v) {
+    const s = String(v ?? "").trim().toLowerCase(); if (!s) return null;
+    if (/^(e|f)$/.test(s) || /dilapidat|severe|critical|urgent|very high|unsafe|demolish|condemn|blight|hazard/.test(s)) return { c: "#7a1b2a", r: 4 };
+    if (/^d$/.test(s) || /deteriorat|high|serious|substandard|major/.test(s)) return { c: "#b8401f", r: 3 };
+    if (/^c$/.test(s) || /poor|elevated/.test(s)) return { c: "#b86a12", r: 2 };
+    if (/^b$/.test(s) || /fair|moderate|medium|average|minor/.test(s)) return { c: "#8a7a12", r: 1 };
+    if (/^a$/.test(s) || /excellent|good|sound|low|none/.test(s)) return { c: "#2e7d4f", r: 0 };
+    return null;
+  }
+  function colorFor(f, v) {
+    if (v == null || v === "" || v === "__null") return "#9aa4ad";
+    const name = nameOf(f, v);
+    if (f === F.status && STATUS_COLORS[name]) return STATUS_COLORS[name];
+    const t = tone(name); if (t) return t.c;
+    const g = GROUPS.find(x => x.field === f); const i = g && g.opts ? g.opts.findIndex(o => o.code === v) : 0;
+    return PALETTE[Math.max(0, i) % PALETTE.length];
+  }
+  const badge = (f, v) => v == null || v === "" ? "—" : `<span class="badge" style="background:${colorFor(f, v)}">${esc(nameOf(f, v))}</span>`;
+
+  // ---------- where clause ----------
+  function where(skip) {
+    const c = [];
+    if (S.q) {
+      const t = sq(S.q.toUpperCase()), p = [];
+      [F.address, F.owner, F.geoId, F.parcel].forEach(f => { if (f && ftype(f) === "string") p.push(`UPPER(${f}) LIKE '%${t}%'`); });
+      if (F.parcel && ftype(F.parcel) === "number" && /^\d+$/.test(S.q)) p.push(`${F.parcel} = ${S.q}`);
+      c.push(p.length ? `(${p.join(" OR ")})` : "1=0");
+    }
+    for (const g of GROUPS) {
+      const v = S.sel[g.key]; if (g.key === skip || !v || !v.length) continue;
+      if (g.key === "__issues") { c.push("(" + v.map(yesSQL).join(" OR ") + ")"); continue; }
+      const nn = v.filter(x => x !== "__null"), p = [];
+      if (nn.length) p.push(`${g.field} IN (${nn.map(x => lit(g.field, x)).join(",")})`);
+      if (v.includes("__null")) p.push(blankSQL(g.field));
+      c.push("(" + p.join(" OR ") + ")");
+    }
+    S.yes.forEach(f => c.push(yesSQL(f)));
+    for (const r of RANGES) {
+      const v = S.range[r.field] || {};
+      if (v.min !== undefined && v.min !== "") c.push(`${r.field} >= ${Number(v.min)}`);
+      if (v.max !== undefined && v.max !== "") c.push(`${r.field} <= ${Number(v.max)}`);
+    }
+    if (F.surveyed && ftype(F.surveyed) === "date") {
+      if (S.dFrom) c.push(`${F.surveyed} >= DATE '${S.dFrom}'`);
+      if (S.dTo) c.push(`${F.surveyed} <= TIMESTAMP '${S.dTo} 23:59:59'`);
+    }
+    if (S.overdue) c.push(overdueSQL());
+    if (S.unassigned && F.assigned) c.push(`(${blankSQL(F.assigned)} AND ${openSQL()})`);
+    return c.length ? c.join(" AND ") : "1=1";
+  }
+  const count = w => ql.queryFeatureCount({ where: w });
+
+  // ---------- options ----------
+  async function loadOpts(g) {
+    if (g.key === "__issues") { g.opts = ISSUES.map(([f, l]) => ({ code: f, name: l })); return; }
+    const dom = ql.getFieldDomain(g.field);
+    let opts = [], hasNull = false;
+    if (dom?.codedValues) opts = dom.codedValues.map(c => ({ code: c.code, name: String(c.name) }));
+    else {
+      const r = await ql.queryFeatures({ where: "1=1", outFields: [g.field], returnDistinctValues: true, returnGeometry: false, orderByFields: [g.field], num: 300 });
+      const seen = new Set();
+      r.features.forEach(x => { const v = x.attributes[g.field]; if (v == null || v === "") { hasNull = true; return; } if (!seen.has(v)) { seen.add(v); opts.push({ code: v, name: String(v) }); } });
+    }
+    if (g.field === F.status) {
+      const extra = opts.filter(o => !C.statuses.includes(o.code));
+      opts = C.statuses.map(s => ({ code: s, name: s })).concat(extra);
+    }
+    if (opts.length && opts.every(o => tone(o.name))) opts.sort((a, b) => tone(a.name).r - tone(b.name).r);
+    if (hasNull || g.field === F.assigned || g.field === F.status) opts.push({ code: "__null", name: "(blank)" });
+    g.opts = opts;
+  }
+
+  // ---------- filter panel ----------
+  let PRESETS = [];
+  function buildFilters() {
+    const host = $("groups"); host.innerHTML = "";
+    GROUPS.forEach((g, i) => {
+      const d = document.createElement("details"); d.className = "fg"; if (i < 3) d.open = true;
+      d.innerHTML = `<summary>${esc(g.label)} <span><span class="cnt" hidden></span><span class="chev" aria-hidden="true">›</span></span></summary><div class="opts" role="group" aria-label="${esc(g.label)}"></div>`;
+      g.cntEl = d.querySelector(".cnt"); g.det = d; g.nEls = new Map(); g.boxes = [];
+      const box = d.querySelector(".opts");
+      const showColor = g.key !== "__issues" && (g.field === F.status || g.opts.some(o => tone(o.name)));
+      g.opts.forEach(o => {
+        const lab = document.createElement("label"); lab.className = "opt";
+        lab.innerHTML = `<input type="checkbox">${showColor ? `<span class="sw" style="background:${colorFor(g.field, o.code)}" aria-hidden="true"></span>` : ""}<span>${esc(o.name)}</span><span class="n"></span>`;
+        const cb = lab.querySelector("input");
+        cb.addEventListener("change", () => { const a = S.sel[g.key] = S.sel[g.key] || []; const ix = a.indexOf(o.code); if (cb.checked && ix < 0) a.push(o.code); if (!cb.checked && ix >= 0) a.splice(ix, 1); S.preset = -1; refresh(); });
+        g.boxes.push([cb, o.code]); g.nEls.set(o.code, lab.querySelector(".n")); box.appendChild(lab);
+      });
+      d.addEventListener("toggle", () => { if (d.open) countGroup(g); });
+      host.appendChild(d);
+    });
+    $("ranges").innerHTML = RANGES.map((r, i) => `<div class="rgl">${esc(r.label)}</div><div class="rg"><label>Min<input class="inp" type="number" data-r="${i}" data-m="min"></label><label>Max<input class="inp" type="number" data-r="${i}" data-m="max"></label></div>`).join("");
+    $("ranges").querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => { const r = RANGES[+inp.dataset.r]; (S.range[r.field] = S.range[r.field] || {})[inp.dataset.m] = inp.value; S.preset = -1; refresh(); }));
+    $("rangeBox").hidden = !RANGES.length;
+    $("dateBox").hidden = !(F.surveyed && ftype(F.surveyed) === "date");
+    $("fOverL").hidden = !dueIsDate(); $("fUnasL").hidden = !F.assigned;
+    $("flagBox").hidden = $("fOverL").hidden && $("fUnasL").hidden;
+    PRESETS = C.presets.filter(p => (p.yes || []).every(f => real(f)) && (!p.flag || (p.flag === "overdue" ? dueIsDate() : !!F.assigned)));
+    $("presets").innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-p="${i}" aria-pressed="false">${esc(p.name)}</button>`).join("");
+    $("presets").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const i = +b.dataset.p, was = S.preset === i; clearState();
+      if (!was) { const p = PRESETS[i]; S.yes = (p.yes || []).map(real); if (p.flag) S[p.flag] = true; S.preset = i; }
+      syncUI(); refresh();
+    }));
+  }
+  function clearState() { S.q = ""; S.sel = {}; S.yes = []; S.range = {}; S.dFrom = S.dTo = ""; S.overdue = S.unassigned = false; S.preset = -1; }
+  function syncUI() {
+    GROUPS.forEach(g => { g.boxes.forEach(([cb, code]) => cb.checked = (S.sel[g.key] || []).includes(code)); const n = (S.sel[g.key] || []).length; g.cntEl.textContent = n; g.cntEl.hidden = !n; });
+    $("ranges").querySelectorAll("input").forEach(inp => { const r = RANGES[+inp.dataset.r]; inp.value = (S.range[r.field] || {})[inp.dataset.m] ?? ""; });
+    $("q").value = S.q; $("dFrom").value = S.dFrom; $("dTo").value = S.dTo; $("fOver").checked = S.overdue; $("fUnas").checked = S.unassigned;
+    $("presets").querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.p === S.preset)));
+  }
+  function renderChips() {
+    const h = $("chips"); h.innerHTML = "";
+    const add = (label, fn) => { const s = document.createElement("span"); s.className = "fchip"; s.innerHTML = `<span>${esc(label)}</span><button type="button" aria-label="Remove filter ${esc(label)}">×</button>`; s.querySelector("button").addEventListener("click", () => { fn(); S.preset = -1; syncUI(); refresh(); }); h.appendChild(s); };
+    GROUPS.forEach(g => (S.sel[g.key] || []).forEach(v => add(`${g.label.replace(" (any)", "")}: ${g.opts.find(o => o.code === v)?.name ?? v}`, () => S.sel[g.key].splice(S.sel[g.key].indexOf(v), 1))));
+    S.yes.forEach(f => add(`${(GROUPS.find(g => g.field === f)?.label) || f}: Yes`, () => S.yes.splice(S.yes.indexOf(f), 1)));
+    RANGES.forEach(r => { const v = S.range[r.field] || {}; if (v.min) add(`${r.label} ≥ ${v.min}`, () => v.min = ""); if (v.max) add(`${r.label} ≤ ${v.max}`, () => v.max = ""); });
+    if (S.q) add(`Search: "${S.q}"`, () => S.q = "");
+    if (S.dFrom) add("Surveyed from " + S.dFrom, () => S.dFrom = "");
+    if (S.dTo) add("Surveyed to " + S.dTo, () => S.dTo = "");
+    if (S.overdue) add("Past due", () => S.overdue = false);
+    if (S.unassigned) add("Unassigned", () => S.unassigned = false);
+  }
+  async function countGroup(g) {
+    try {
+      const w = where(g.key);
+      if (g.key === "__issues") { const ns = await Promise.all(g.opts.map(o => count(`(${w}) AND ${yesSQL(o.code)}`))); g.opts.forEach((o, i) => g.nEls.get(o.code).textContent = ns[i]); return; }
+      const r = await ql.queryFeatures({ where: w, groupByFieldsForStatistics: [g.field], outStatistics: [{ statisticType: "count", onStatisticField: OID, outStatisticFieldName: "n" }] });
+      const m = new Map();
+      r.features.forEach(x => { const a = x.attributes, v = a[g.field], k = (v == null || v === "") ? "__null" : v; m.set(k, (m.get(k) || 0) + (a.n ?? a.N ?? 0)); });
+      g.opts.forEach(o => g.nEls.get(o.code).textContent = m.get(o.code) || 0);
+    } catch (e) { /* counts are optional */ }
+  }
+
+  // ---------- map symbology ----------
+  function applyRenderer() {
+    const g = GROUPS.find(x => x.field === colorBy);
+    layer.renderer = g ? {
+      type: "unique-value", field: colorBy,
+      defaultSymbol: { type: "simple-marker", size: 7, color: "#9aa4ad", outline: { color: "white", width: 1 } }, defaultLabel: "Other / blank",
+      uniqueValueInfos: g.opts.filter(o => o.code !== "__null").map(o => ({ value: o.code, label: o.name, symbol: { type: "simple-marker", size: 9, color: colorFor(colorBy, o.code), outline: { color: "white", width: 1.2 } } }))
+    } : { type: "simple", symbol: { type: "simple-marker", size: 8, color: "#0f5c86", outline: { color: "white", width: 1 } } };
+    const choices = [["condition", "Condition"], ["priority", "Priority"], ["status", "Status"], ["grade", "Grade"]].filter(([k]) => F[k] && GROUPS.find(x => x.field === F[k]));
+    $("legend").innerHTML = `<div class="lt">Color by <span class="seg" role="group" aria-label="Color points by">${choices.map(([k, l]) => `<button type="button" data-f="${F[k]}" aria-pressed="${F[k] === colorBy}">${l}</button>`).join("")}</span></div>` +
+      (g ? g.opts.filter(o => o.code !== "__null").map(o => `<div class="li"><span class="sw" style="background:${colorFor(colorBy, o.code)}"></span>${esc(o.name)}</div>`).join("") : "");
+    $("legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { colorBy = b.dataset.f; applyRenderer(); }));
+  }
+
+  // ---------- KPIs ----------
+  async function renderKpis(w) {
+    const k = [["Properties", count(w)]];
+    if (F.dangerous) k.push(["Dangerous", count(`(${w}) AND ${yesSQL(F.dangerous)}`), true]);
+    if (F.immediate) k.push(["Immediate inspection", count(`(${w}) AND ${yesSQL(F.immediate)}`), true]);
+    if (F.status) k.push(["Open mitigation cases", count(`(${w}) AND ${openSQL()}`)]);
+    else if (F.openCase) k.push(["Open code cases", count(`(${w}) AND ${yesSQL(F.openCase)}`)]);
+    if (dueIsDate()) k.push(["Past due", count(`(${w}) AND ${overdueSQL()}`), true]);
+    if (F.score && ftype(F.score) === "number") k.push(["Avg. property score", ql.queryFeatures({ where: w, outStatistics: [{ statisticType: "avg", onStatisticField: F.score, outStatisticFieldName: "a" }] }).then(r => { const v = r.features[0]?.attributes; const a = v ? (v.a ?? v.A) : null; return a == null ? "—" : Number(a).toFixed(1); })]);
+    const vals = await Promise.all(k.map(x => x[1].catch(() => "—")));
+    $("kpis").innerHTML = k.map((x, i) => `<div class="kpi ${x[2] && vals[i] > 0 ? "warn" : ""}"><b>${typeof vals[i] === "number" ? vals[i].toLocaleString() : vals[i]}</b><span>${x[0]}</span></div>`).join("");
+    return vals[0];
+  }
+
+  // ---------- table ----------
+  let COLS = [], sort = null;
+  function cell(k, a) {
+    const f = F[k], v = a[f];
+    if (["condition", "grade", "priority", "status"].includes(k)) return badge(f, v);
+    if (k === "due") { const od = v && dueIsDate() && v < Date.now() && !isClosed(a); return `<span class="${od ? "od" : ""}">${esc(fmt(f, v))}${od ? " · past due" : ""}</span>`; }
+    if (k === "address") return `<b>${esc(v ?? "—")}</b>`;
+    return esc(fmt(f, v));
+  }
+  async function renderTable(w, total) {
+    $("th").innerHTML = COLS.map(([k, l]) => `<th scope="col" aria-sort="${sort.k === k ? (sort.d === "ASC" ? "ascending" : "descending") : "none"}"><button type="button" data-k="${k}">${l}${sort.k === k ? (sort.d === "ASC" ? " ▲" : " ▼") : ""}</button></th>`).join("");
+    $("th").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; sort = { k, d: sort.k === k && sort.d === "ASC" ? "DESC" : "ASC" }; refresh(true); }));
+    rows = [];
+    for (let start = 0; start < 10000; ) {
+      const r = await ql.queryFeatures({ where: w, outFields: ["*"], returnGeometry: false, orderByFields: [`${F[sort.k]} ${sort.d}`, OID + " ASC"], start, num: 1000 });
+      rows = rows.concat(r.features); start += r.features.length;
+      if (!r.features.length || rows.length >= total) break;
+    }
+    $("count").textContent = rows.length < total ? `Showing ${rows.length.toLocaleString()} of ${total.toLocaleString()}` : `${total.toLocaleString()} properties`;
+    if (selected != null && !rows.some(f => f.attributes[OID] === selected)) { selected = null; renderDetail(null); hl?.remove(); }
+    $("tb").innerHTML = rows.length ? rows.map(f => `<tr tabindex="0" data-oid="${f.attributes[OID]}" aria-selected="${f.attributes[OID] === selected}">${COLS.map(([k]) => `<td>${cell(k, f.attributes)}</td>`).join("")}</tr>`).join("")
+      : `<tr><td colspan="${COLS.length}" class="empty">No properties match these filters.</td></tr>`;
+    $("tb").querySelectorAll("tr[data-oid]").forEach(tr => {
+      tr.addEventListener("click", () => select(+tr.dataset.oid, true));
+      tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(+tr.dataset.oid, true); } });
+    });
+  }
+
+  // ---------- detail ----------
+  async function select(oid, zoom) {
+    selected = oid;
+    document.querySelectorAll("#tb tr").forEach(tr => tr.setAttribute("aria-selected", String(+tr.dataset.oid === oid)));
+    busy(1);
+    try {
+      const r = await ql.queryFeatures({ objectIds: [oid], outFields: ["*"], returnGeometry: true, outSpatialReference: view.spatialReference });
+      const f = r.features[0];
+      hl?.remove(); if (layerView && f) hl = layerView.highlight(oid);
+      if (zoom && f?.geometry) view.goTo({ target: f.geometry, zoom: Math.max(view.zoom, 17) }, { duration: 600 }).catch(() => { });
+      renderDetail(f || null);
+    } catch (e) { toast("Could not load property: " + e.message); } finally { busy(-1); }
+  }
+  const dlist = (list, a) => list.map(([f, l]) => [real(f), l]).filter(([f]) => f).map(([f, l]) => `<dt>${esc(l)}</dt><dd>${esc(fmt(f, a[f]))}</dd>`).join("");
+  function renderDetail(f) {
+    const host = $("detail");
+    if (!f) { host.innerHTML = `<div class="empty"><svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><p>No property selected</p></div>`; return; }
+    const a = f.attributes;
+    const issues = ISSUES.map(([fld, l]) => [l, isYes(a[fld])]);
+    const ratings = C.componentRatings.map(([fl, l]) => [real(fl), l]).filter(([fl]) => fl);
+    const log = F.log ? String(a[F.log] || "").split("\n").filter(Boolean) : [];
+    let h = `<div class="dh"><div class="pid">${F.parcel ? "Property ID " + esc(fmt(F.parcel, a[F.parcel])) : "OID " + a[OID]}${F.geoId && a[F.geoId] ? " · " + esc(a[F.geoId]) : ""}</div><h2>${esc(a[F.address] ?? "Unknown address")}</h2>
+      <div>${F.condition && a[F.condition] ? badge(F.condition, a[F.condition]) : ""}${F.priority && a[F.priority] ? badge(F.priority, a[F.priority]) : ""}${F.status && a[F.status] ? badge(F.status, a[F.status]) : ""}${F.dangerous && isYes(a[F.dangerous]) ? `<span class="badge" style="background:#7a1b2a">Dangerous</span>` : ""}</div></div>`;
+    h += `<div class="ds"><h3>Survey findings</h3><dl>${dlist(C.surveyInfo, a)}</dl></div>`;
+    if (issues.length) h += `<div class="ds"><h3>Observed issues</h3><div class="checks">${issues.map(([l, y]) => `<div><span class="${y ? "yes" : "no"}" aria-hidden="true">${y ? "●" : "○"}</span> <span class="${y ? "" : "no"}">${esc(l)}</span><span class="sr">${y ? ": observed" : ": not observed"}</span></div>`).join("")}</div></div>`;
+    if (ratings.length) h += `<div class="ds"><h3>Component condition ratings</h3><div class="rat">${ratings.map(([fl, l]) => `<div><span>${esc(l)}</span><b>${esc(fmt(fl, a[fl]))}</b></div>`).join("")}</div></div>`;
+    if (F.notes && a[F.notes]) h += `<div class="ds"><h3>Survey notes</h3><div style="font-size:13px;white-space:pre-wrap">${esc(a[F.notes])}</div></div>`;
+    if (F.status) {
+      const dd = dueIsDate();
+      h += `<div class="ds"><h3>Mitigation</h3><div class="form">
+        <label>Status<select class="inp" id="eStatus"><option value="">—</option>${[...new Set([...C.statuses, ...(a[F.status] ? [a[F.status]] : [])])].map(s => `<option ${s === a[F.status] ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+        ${F.assigned ? `<label>Assigned to<input class="inp" id="eAssign" list="staffList" value="${esc(a[F.assigned] ?? "")}"></label>` : ""}
+        ${F.due ? `<label>Due date<input class="inp" id="eDue" type="${dd ? "date" : "text"}" value="${esc(dd ? isoDay(a[F.due]) : (a[F.due] ?? ""))}"></label>` : ""}
+        ${F.cost ? `<label>Est. cost ($)<input class="inp" id="eCost" type="number" min="0" step="50" value="${a[F.cost] ?? ""}"></label>` : ""}
+        </div><datalist id="staffList">${staffNames().map(s => `<option value="${esc(s)}">`).join("")}</datalist>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" id="eSave" type="button" ${canEdit ? "" : "disabled"}>Save changes</button><button class="btn" id="eAbate" type="button" ${canEdit ? "" : "disabled"}>Mark abated</button></div>
+        ${canEdit ? "" : `<p class="note" style="margin-top:10px">Editing is turned off for this layer.</p>`}</div>`;
+      if (F.log) h += `<div class="ds"><h3>Activity log</h3><div class="form">
+        <label>Activity<select class="inp" id="lType"><option>Site visit</option><option>Notice of violation mailed</option><option>Owner contact</option><option>Work order created</option><option>Crew dispatched</option><option>Re-inspection</option><option>Hearing scheduled</option><option>Note</option></select></label>
+        <label>Date<input class="inp" type="date" id="lDate" value="${todayIso()}"></label><label class="full">Notes<textarea class="inp" id="lNote" rows="2"></textarea></label>
+        <div class="full"><button class="btn sm p" id="lAdd" type="button" ${canEdit ? "" : "disabled"}>Add activity</button></div></div>
+        <ul class="log">${log.map(l => { const [d, t, ...n] = l.split(" | "); return `<li><b>${esc(t)}</b><div class="w">${esc(d)}</div><div>${esc(n.join(" | "))}</div></li>`; }).join("") || `<li class="w">No activity recorded</li>`}</ul></div>`;
+    } else {
+      h += `<div class="ds"><h3>Mitigation</h3><p class="note">Mitigation tracking fields not found on this layer (${["status", "assigned", "due", "cost", "log"].map(k => C.fields[k]).join(", ")}).</p></div>`;
+    }
+    h += `<div class="ds"><h3>Property</h3><dl>${dlist(C.propertyInfo, a)}</dl></div>`;
+    host.innerHTML = h;
+    const val = id => $(id)?.value;
+    $("eSave")?.addEventListener("click", () => {
+      const u = {}, ch = [];
+      if (val("eStatus") !== (a[F.status] ?? "")) { u[F.status] = val("eStatus") || null; ch.push("Status → " + (val("eStatus") || "none")); }
+      if (F.assigned && val("eAssign").trim() !== (a[F.assigned] ?? "")) { u[F.assigned] = val("eAssign").trim() || null; ch.push("Assigned → " + (val("eAssign").trim() || "none")); }
+      if (F.due) {
+        const dd = dueIsDate(), cur = dd ? isoDay(a[F.due]) : (a[F.due] ?? "");
+        if (val("eDue") !== cur) { u[F.due] = val("eDue") ? (dd ? Date.parse(val("eDue") + "T12:00:00") : val("eDue")) : null; ch.push("Due → " + (val("eDue") || "none")); }
+      }
+      if (F.cost && val("eCost") !== String(a[F.cost] ?? "")) { u[F.cost] = val("eCost") === "" ? null : Number(val("eCost")); ch.push("Cost → $" + (val("eCost") || "0")); }
+      if (!ch.length) return toast("No changes to save");
+      save(a, u, "Case updated", ch.join("; "));
+    });
+    $("eAbate")?.addEventListener("click", () => { if (a[F.status] === "Abated") return toast("Already abated"); save(a, { [F.status]: "Abated" }, "Abatement completed", `Status ${a[F.status] || "none"} → Abated`); });
+    $("lAdd")?.addEventListener("click", () => save(a, {}, val("lType"), val("lNote").trim() || "—", val("lDate")));
+  }
+  const staffNames = () => [...new Set([...C.staff, ...STAFF])].sort();
+  async function save(a, updates, title, note, day) {
+    const attrs = { [OID]: a[OID], ...updates };
+    if (F.log) {
+      const who = esriId.credentials[0]?.userId || "staff";
+      const max = fieldOf(F.log)?.length || 2000;
+      attrs[F.log] = (`${day || todayIso()} | ${title} | ${note} (${who})` + "\n" + (a[F.log] || "")).slice(0, max);
+    }
+    busy(1);
+    try {
+      const r = await ql.applyEdits({ updateFeatures: [{ attributes: attrs }] });
+      const err = r.updateFeatureResults[0]?.error; if (err) throw new Error(err.message);
+      toast("Saved"); layer.refresh(); await refresh(); await select(a[OID]);
+    } catch (e) { toast("Could not save: " + e.message); } finally { busy(-1); }
+  }
+
+  // ---------- board ----------
+  async function renderBoard(w) {
+    if (!F.status) { $("board").innerHTML = `<div class="empty" style="grid-column:1/-1">Add the mitigation status field (${esc(C.fields.status)}) to the layer to use the board.</div>`; return; }
+    const r = await ql.queryFeatures({ where: w, outFields: ["*"], returnGeometry: false, num: 2000, orderByFields: [(F.due || F.address || OID) + " ASC"] });
+    const lanes = C.boardLanes, cap = 60;
+    $("board").innerHTML = lanes.map((ln, i) => {
+      const items = r.features.filter(f => f.attributes[F.status] === ln || (i === 0 && !f.attributes[F.status]));
+      return `<section class="lane" aria-label="${esc(ln)}"><h3><span class="sw" style="background:${STATUS_COLORS[ln] || "#6b7785"}" aria-hidden="true"></span>${esc(ln)}<span class="c">${items.length}</span></h3>${items.slice(0, cap).map(f => {
+        const a = f.attributes, od = a[F.due] && dueIsDate() && a[F.due] < Date.now() && !isClosed(a);
+        return `<article class="qc" tabindex="0" data-oid="${a[OID]}"><div class="a">${esc(a[F.address] ?? "—")}</div>
+          <div class="m"><span>${esc(F.recAction ? (a[F.recAction] ?? "") : "")}</span>${F.condition ? badge(F.condition, a[F.condition]) : ""}</div>
+          <div class="m"><span>${esc(F.assigned ? (a[F.assigned] || "Unassigned") : "")}</span><span class="${od ? "od" : ""}">${F.due ? (a[F.due] ? "Due " + esc(fmt(F.due, a[F.due])) : "No due date") : ""}</span></div>
+          <div style="display:flex;gap:4px;margin-top:6px">${i > 0 ? `<button class="btn sm" type="button" data-mv="${esc(lanes[i - 1])}" ${canEdit ? "" : "disabled"} aria-label="Move ${esc(a[F.address])} back to ${esc(lanes[i - 1])}">← ${esc(lanes[i - 1])}</button>` : ""}${i < lanes.length - 1 ? `<button class="btn sm" type="button" data-mv="${esc(lanes[i + 1])}" ${canEdit ? "" : "disabled"} aria-label="Advance ${esc(a[F.address])} to ${esc(lanes[i + 1])}">${esc(lanes[i + 1])} →</button>` : ""}</div></article>`;
+      }).join("")}${items.length > cap ? `<div class="more">+${items.length - cap} more — narrow the filters</div>` : ""}</section>`;
+    }).join("");
+    $("board").querySelectorAll(".qc").forEach(c => {
+      const a = r.features.find(f => f.attributes[OID] === +c.dataset.oid).attributes;
+      c.addEventListener("click", () => select(a[OID]));
+      c.addEventListener("keydown", e => { if (e.key === "Enter") select(a[OID]); });
+      c.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); save(a, { [F.status]: b.dataset.mv }, "Status changed", `${a[F.status] || "Not Started"} → ${b.dataset.mv}`); }));
+    });
+  }
+
+  // ---------- summary ----------
+  async function grouped(w, fields) {
+    const r = await ql.queryFeatures({ where: w, groupByFieldsForStatistics: fields, outStatistics: [{ statisticType: "count", onStatisticField: OID, outStatisticFieldName: "n" }] });
+    return r.features.map(x => x.attributes);
+  }
+  const bars = pairs => { const max = Math.max(1, ...pairs.map(p => p[1])); return pairs.map(([n, v, c]) => `<div class="br"><span>${esc(n)}</span><span class="t" aria-hidden="true"><i style="width:${v / max * 100}%;background:${c || "#0f5c86"}"></i></span><span class="v">${v.toLocaleString()}</span></div>`).join(""); };
+  async function stackCard(w, gField, sField, title) {
+    if (!gField || !sField) return "";
+    const rs = await grouped(w, [gField, sField]), g = new Map();
+    rs.forEach(a => { const k = a[gField] ?? "(blank)"; if (!g.has(k)) g.set(k, new Map()); const s = (a[sField] == null || a[sField] === "") ? "__null" : a[sField]; g.get(k).set(s, (g.get(k).get(s) || 0) + (a.n ?? a.N ?? 0)); });
+    const tot = k => [...g.get(k).values()].reduce((s, n) => s + n, 0), max = Math.max(1, ...[...g.keys()].map(tot));
+    const series = (GROUPS.find(x => x.field === sField)?.opts || []);
+    const keys = [...g.keys()].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    return `<div class="card"><h3>${esc(title)}</h3>${keys.map(k => `<div class="br"><span>${esc(nameOf(gField, k))}</span><span class="t" aria-hidden="true">${series.map(s => { const n = g.get(k).get(s.code); return n ? `<i style="width:${n / max * 100}%;background:${colorFor(sField, s.code)}" title="${esc(s.name)}: ${n}"></i>` : ""; }).join("")}</span><span class="v">${tot(k).toLocaleString()}</span></div>`).join("")}
+      <div class="key">${series.map(s => `<span><span class="sw" style="background:${colorFor(sField, s.code)}"></span>${esc(s.name)}</span>`).join("")}</div>
+      <details style="margin-top:8px"><summary class="link" style="cursor:pointer">Data table</summary><table style="margin-top:6px"><thead><tr><th scope="col" style="padding:6px">Group</th>${series.map(s => `<th scope="col" style="padding:6px">${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${keys.map(k => `<tr><th scope="row" style="padding:6px;text-align:left">${esc(nameOf(gField, k))}</th>${series.map(s => `<td>${g.get(k).get(s.code) || 0}</td>`).join("")}</tr>`).join("")}</tbody></table></details></div>`;
+  }
+  async function countCard(w, field, title) {
+    if (!field) return "";
+    const rs = await grouped(w, [field]);
+    const pairs = rs.map(a => [nameOf(field, a[field]), a.n ?? a.N ?? 0, colorFor(field, a[field])]).sort((a, b) => b[1] - a[1]);
+    return `<div class="card"><h3>${esc(title)}</h3>${bars(pairs)}</div>`;
+  }
+  async function renderSummary(w) {
+    const parts = await Promise.all([
+      stackCard(w, F.district, F.condition, "Condition by district"),
+      F.status ? stackCard(w, F.district, F.status, "Mitigation status by district") : countCard(w, F.priority, "Properties by priority"),
+      ISSUES.length ? Promise.all(ISSUES.map(([f]) => count(`(${w}) AND ${yesSQL(f)}`))).then(ns => `<div class="card"><h3>Most frequent observed issues</h3>${bars(ISSUES.map(([, l], i) => [l, ns[i]]).sort((a, b) => b[1] - a[1]))}</div>`) : "",
+      countCard(w, F.recAction, "Recommended action"),
+      F.status ? countCard(w, F.priority, "Properties by priority") : "",
+      countCard(w, F.grade, "Properties by grade")
+    ].map(p => Promise.resolve(p).catch(() => "")));
+    $("cards").innerHTML = parts.join("") || `<div class="empty">No summary fields found.</div>`;
+  }
+
+  // ---------- CSV ----------
+  $("csv").addEventListener("click", () => {
+    const flds = ql.fields.map(f => f.name);
+    const csv = [flds.join(","), ...rows.map(r => flds.map(f => { let v = r.attributes[f]; if (ftype(f) === "date" && v != null) v = isoDay(v); return `"${String(v ?? "").replace(/"/g, '""')}"`; }).join(","))].join("\n");
+    const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); el.download = "brownsville_blight_filtered.csv"; document.body.appendChild(el); el.click(); el.remove();
+    toast(`Exported ${rows.length.toLocaleString()} rows`);
+  });
+
+  // ---------- refresh ----------
+  let seq = 0;
+  async function refresh(tableOnly) {
+    const my = ++seq, w = where(); busy(1);
+    try {
+      if (!tableOnly) { layer.definitionExpression = w === "1=1" ? null : w; renderChips(); syncUI(); }
+      const total = await renderKpis(w); if (my !== seq) return;
+      if (currentView === "map") await renderTable(w, typeof total === "number" ? total : 0);
+      if (!tableOnly && currentView === "board") await renderBoard(w);
+      if (!tableOnly && currentView === "sum") await renderSummary(w);
+      if (!tableOnly) GROUPS.filter(g => g.det.open).forEach(countGroup);
+    } catch (e) { toast("Query failed: " + e.message); console.error(e); }
+    finally { busy(-1); }
+  }
+
+  // ---------- wiring ----------
+  let qt; $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); S.preset = -1; refresh(); }, 350); });
+  [["dFrom", "dFrom"], ["dTo", "dTo"]].forEach(([id, k]) => $(id).addEventListener("change", e => { S[k] = e.target.value; S.preset = -1; refresh(); }));
+  [["fOver", "overdue"], ["fUnas", "unassigned"]].forEach(([id, k]) => $(id).addEventListener("change", e => { S[k] = e.target.checked; S.preset = -1; refresh(); }));
+  $("clear").addEventListener("click", () => { clearState(); syncUI(); refresh(); });
+  document.querySelectorAll("nav [role=tab]").forEach(t => t.addEventListener("click", () => {
+    currentView = t.dataset.v;
+    document.querySelectorAll("nav [role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + currentView));
+    refresh();
+  }));
+  view.on("click", async e => {
+    const hit = await view.hitTest(e, { include: [layer] });
+    const g = hit.results.find(r => r.graphic && r.graphic.layer === layer)?.graphic;
+    if (g) select(g.attributes[OID]);
+  });
+
+  // ---------- start ----------
+  (async () => {
+    busy(1); renderDetail(null);
+    try {
+      if (C.appId) await esriId.getCredential(C.portalUrl + "/sharing");
+      await Promise.all([ql.load(), layer.load()]);
+      OID = ql.objectIdField;
+      for (const [k, n] of Object.entries(C.fields)) F[k] = real(n);
+      canEdit = !!(ql.editingEnabled && ql.capabilities?.operations?.supportsUpdate);
+      ISSUES = C.issues.map(([f, l]) => [real(f), l]).filter(([f]) => f);
+      RANGES = C.rangeFilters.map(([f, l]) => ({ field: real(f), label: l })).filter(r => r.field && ftype(r.field) === "number");
+      GROUPS = C.checkboxFilters.map(([f, l]) => f === "__issues" ? { key: "__issues", label: l } : { key: real(f), field: real(f), label: l })
+        .filter(g => g.key && (g.key !== "__issues" || ISSUES.length));
+      await Promise.all(GROUPS.map(g => loadOpts(g).catch(() => { g.opts = []; })));
+      GROUPS = GROUPS.filter(g => g.opts && g.opts.length);
+      if (F.assigned) STAFF = (GROUPS.find(g => g.field === F.assigned)?.opts || []).map(o => o.code).filter(c => c !== "__null");
+      COLS = [["address", "Address"], ["district", "District"], ["landUse", "Land use"], ["occupancy", "Occupancy"], ["condition", "Condition"], ["grade", "Grade"], ["score", "Score"],
+        ["priority", "Priority"], ["recAction", "Recommended action"], ["surveyed", "Surveyed"], ["status", "Mitigation"], ["assigned", "Assigned"], ["due", "Due"]].filter(([k]) => F[k]);
+      sort = F.score ? { k: "score", d: "ASC" } : { k: COLS[0][0], d: "ASC" };
+      colorBy = F.condition || F.priority || F.status || null;
+      buildFilters(); applyRenderer();
+      try { const p = new Portal({ url: C.portalUrl }); await p.load(); $("user").textContent = p.user?.fullName || ""; } catch (e) { }
+      layerView = await view.whenLayerView(layer);
+      if (layer.fullExtent) view.goTo(layer.fullExtent).catch(() => { });
+      await refresh();
+    } catch (e) {
+      console.error(e);
+      $("detail").innerHTML = `<div class="ds"><h3>Could not open the blight layer</h3><p class="note">${esc(e.message || e)}</p></div>`;
+      toast("Could not open the blight layer");
+    } finally { busy(-1); }
+  })();
+});
+</script>
+<script>
+(function(){var d=document.getElementById("splash"),b=document.getElementById("splashOk");
+function close(){d.hidden=true;document.removeEventListener("keydown",k);}
+function k(e){if(e.key==="Escape"||e.key==="Enter")close();}
+b.addEventListener("click",close);document.addEventListener("keydown",k);setTimeout(function(){b.focus();},50);})();
+</script>
+</body>
+</html>
