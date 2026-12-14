@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blight Tracker · City of Brownsville</title>
 <link rel="stylesheet" href="https://js.arcgis.com/4.33/esri/themes/light/main.css">
+<script>
+(function () {
+  function show(msg) {
+    var b = document.getElementById("errbar");
+    if (!b) { b = document.createElement("div"); b.id = "errbar"; b.setAttribute("role", "alert");
+      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:10000;background:#7a1b2a;color:#fff;padding:10px 14px;border-radius:8px;font:13px/1.4 Segoe UI,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:pre-wrap";
+      (document.body || document.documentElement).appendChild(b); }
+    b.textContent = "Something went wrong — please send a screenshot of this message:\n" + msg;
+  }
+  window.addEventListener("error", function (e) { show((e.message || "Error") + (e.filename ? "  (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : "")); });
+  window.addEventListener("unhandledrejection", function (e) { var r = e.reason; show("Unhandled: " + (r && (r.message || r.name) || r)); });
+})();
+</script>
 <script src="https://js.arcgis.com/4.33/"></script>
 <script>
 /* =====================================================================
@@ -55,9 +68,9 @@ var CONFIG = {
 
   // Checkbox filters, in the order shown. "__issues" = the observed-issues group.
   checkboxFilters: [
-    ["COND_LABEL", "Condition"], ["PRIORITY", "Priority"], ["MIT_STATUS", "Mitigation status"],
+    ["GRADE", "Property grade"], ["PRIORITY", "Priority"], ["MIT_STATUS", "Mitigation status"],
     ["__issues", "Observed issues (any)"],
-    ["GRADE", "Grade"], ["REC_ACTION", "Recommended action"], ["DANGEROUS", "Dangerous"],
+    ["REC_ACTION", "Recommended action"], ["DANGEROUS", "Dangerous"],
     ["IMMED_INSP", "Immediate inspection"], ["OPEN_CASE", "Open code case"],
     ["DISTRICT", "District"], ["PLAN_AREA", "Planning area"], ["HIST_DIST", "Historic district"],
     ["ZONING", "Zoning"], ["LAND_USE", "Land use"], ["CONST_TYPE", "Construction type"],
@@ -213,6 +226,7 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
 
 #splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(11,29,44,.72);backdrop-filter:blur(3px);padding:16px}
 #splash[hidden]{display:none}
+#kpis[hidden]{display:none}
 #splash .card{background:var(--panel);color:var(--ink);max-inline-size:520px;inline-size:100%;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
 #splash .top{background:var(--brand);color:#fff;padding:18px 22px}
 #splash .top h2{margin:0;font-size:20px}
@@ -225,7 +239,14 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
 #splash button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 #demoTag{position:fixed;inset-block-end:10px;inset-inline-start:10px;z-index:50;background:#fff6e5;color:#5c4100;border:1px solid #f0c674;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
 
-.tw{max-height:420px;resize:vertical;min-height:120px}
+.tw{max-height:min(420px,calc(100vh - 170px));resize:vertical;min-height:120px}
+.hs{margin:0 18px 4px;overflow-x:auto;overflow-y:hidden;height:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)}
+.hs[hidden]{display:none}
+.hs>div{height:1px}
+.hs::-webkit-scrollbar,.tw::-webkit-scrollbar{height:12px;width:12px}
+.hs::-webkit-scrollbar-thumb,.tw::-webkit-scrollbar-thumb{background:#b9c2cc;border-radius:6px;border:3px solid transparent;background-clip:padding-box}
+.hs::-webkit-scrollbar-thumb:hover,.tw::-webkit-scrollbar-thumb:hover{background-color:#8f9aa6}
+#v-map.t-min .hs{display:none}
 .tsize{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
 .tsize button{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:0;border-inline-start:1px solid var(--line);padding:0 11px;height:30px;font-family:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;color:var(--muted);transition:background .15s,color .15s}
 .tsize button:hover{background:var(--panel2);color:var(--ink)}
@@ -235,9 +256,69 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
 .tsize button[aria-pressed=true]{background:var(--brand2);color:#fff}.tsize button[aria-pressed=true] svg{opacity:1}
 #v-map.t-min .tw{display:none}
 #v-map.t-min #viewDiv{height:calc(100vh - 290px);min-height:440px}
-#v-map.t-max .tw{max-height:none;resize:none}
+#v-map.t-max .tw{max-height:calc(100vh - 150px);resize:none}
 #v-map.t-max #viewDiv{height:220px}
 .lh .tg2{margin-inline-start:auto;display:flex;gap:8px;align-items:center}.lh .tg2 .btn.sm{height:32px;padding:0 12px}
+
+#v-sum{background:var(--bg)}
+#cards.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;padding:6px 18px 28px}
+.dhead{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between}
+.dhead h2{margin:0;font-size:18px}.dhead span{font-size:12px;color:var(--muted)}
+.dk{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.dkt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);border-block-start:4px solid var(--brand2);display:flex;flex-direction:column;gap:2px}
+.dkt.good{border-block-start-color:#2e7d4f}.dkt.bad{border-block-start-color:#b8401f}.dkt.warn{border-block-start-color:#b86a12}.dkt.info{border-block-start-color:#6a4bb3}
+.dkt b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.dkt.bad b{color:#b8401f}
+.dkl{font-size:12px;font-weight:600;color:var(--ink)}.dks{font-size:11px;color:var(--muted)}
+.dc{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.dc.c4{grid-column:span 4}.dc.c6{grid-column:span 6}.dc.c8{grid-column:span 8}.dc.c12{grid-column:1/-1}
+.dch{display:flex;flex-direction:column;gap:2px;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.dch h3{margin:0;font-size:14px}.dch span{font-size:11px;color:var(--muted)}
+.dcb{padding:12px 16px 16px;flex:1}
+.dempty{color:var(--muted);font-size:13px;padding:24px 8px;text-align:center}
+[data-f],[data-oid]{cursor:pointer}
+.donut{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.donut svg{width:150px;height:150px;flex:none}
+.donut .seg{transition:opacity .15s}.donut svg:hover .seg{opacity:.55}.donut svg .seg:hover{opacity:1}
+.donut .dn{font-size:22px;font-weight:700;fill:var(--ink)}.donut .dl{font-size:10px;fill:var(--muted)}
+.dleg{list-style:none;margin:0;padding:0;flex:1;min-width:150px;font-size:12px}
+.dleg li{display:grid;grid-template-columns:12px 1fr auto 38px;gap:8px;align-items:center;padding:4px 6px;border-radius:6px}
+.dleg li:hover{background:var(--panel2)}.dleg em{font-style:normal;color:var(--muted);text-align:end}
+.dash .sw{border-radius:3px}
+.hb{display:flex;flex-direction:column;gap:6px}
+.hbr{display:grid;grid-template-columns:minmax(90px,170px) 1fr 52px;gap:10px;align-items:center;font-size:12px;padding:2px 4px;border-radius:6px}
+.hbr[data-f]:hover{background:var(--panel2)}
+.hbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbl[data-f]:hover{text-decoration:underline}
+.hbt{height:16px;background:var(--panel2);border-radius:5px;overflow:hidden;display:block}
+.hbt i{display:block;height:100%;border-radius:5px}
+.hbt .stk{display:flex;height:100%;border-radius:5px;overflow:hidden}
+.hbt .stk i{border-radius:0;min-width:2px;height:100%;display:block}.hbt .stk i:hover{filter:brightness(1.15)}
+.hbv{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;margin-top:10px;color:var(--muted)}.key span{display:flex;align-items:center;gap:4px}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.pst{position:relative;border:1px solid var(--line);border-radius:10px;padding:14px 12px 10px;display:flex;flex-direction:column;gap:2px;overflow:hidden;transition:box-shadow .15s,transform .15s}
+.pst:hover{box-shadow:0 4px 12px rgba(16,24,40,.12);transform:translateY(-1px)}
+.psb{position:absolute;inset:0 0 auto 0;height:4px}
+.psn{position:absolute;inset-block-start:10px;inset-inline-end:10px;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;width:18px;height:18px;display:grid;place-items:center}
+.pst b{font-size:24px;font-variant-numeric:tabular-nums}.psl{font-size:12px;font-weight:600}
+.psbar{height:5px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:6px}.psbar i{display:block;height:100%}
+.psp{font-size:11px;color:var(--muted)}
+.prog{margin-top:14px}.progt{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}.progt span{color:var(--muted)}
+.progb{display:block;height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.progb i{display:block;height:100%;background:linear-gradient(90deg,#2e7d4f,#4caf7a)}
+.mx{display:grid;gap:4px;font-size:12px}
+.mxh{text-align:center;font-weight:600;color:var(--muted);font-size:11px;padding-block-end:2px}
+.mxr{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mxc{display:grid;place-items:center;height:34px;border-radius:6px;border:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.mxc.dk2{color:#fff;border-color:transparent}.mxc[data-f]:hover{outline:2px solid var(--brand);outline-offset:-2px}
+.cols{display:flex;gap:10px;align-items:stretch;height:190px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cv{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.cb{flex:1;width:100%;max-width:46px;background:var(--panel2);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.cb i{display:block;width:100%;border-radius:6px 6px 0 0}
+.cl{font-size:11px;color:var(--muted);white-space:nowrap}
+.al{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:al}
+.al li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;counter-increment:al}
+.al li::before{content:counter(al);font-size:11px;font-weight:700;color:var(--muted);width:16px}
+.al li:hover{background:var(--panel2);border-color:var(--brand2)}
+.alx{flex:1;min-width:0;display:flex;flex-direction:column}.alx b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alx span{font-size:11px;color:var(--muted)}
+@media (max-width:1400px){.dc.c4,.dc.c8,.dc.c6{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -290,10 +371,11 @@ dl{display:grid;grid-template-columns:140px 1fr;gap:4px 10px;margin:0;font-size:
     <div class="view on" id="v-map" role="tabpanel">
       <div class="mapwrap"><div id="viewDiv" aria-label="Map of surveyed properties"></div><div class="legend" id="legend"></div></div>
       <div class="lh"><h2>Surveyed properties</h2><span class="m" id="count"></span><span class="tg2"><span class="tsize" role="group" aria-label="Table size"><button type="button" data-ts="min" aria-pressed="false" title="Collapse the table and enlarge the map"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 11h12"/></svg><span>Collapse</span></button><button type="button" data-ts="mid" aria-pressed="true" title="Default size"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 8h12"/></svg><span>Default</span></button><button type="button" data-ts="max" aria-pressed="false" title="Expand the table and shrink the map"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 5h12"/></svg><span>Expand</span></button></span><button class="btn sm" id="csv" type="button">Export CSV</button></span></div>
-      <div class="tw"><table><caption class="sr">Surveyed properties matching current filters</caption><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="hs" id="hs" aria-hidden="true" title="Scroll the table left or right"><div id="hsIn"></div></div>
+      <div class="tw" id="tw"><table><caption class="sr">Surveyed properties matching current filters</caption><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
     </div>
     <div class="view" id="v-board" role="tabpanel"><div class="board" id="board"></div></div>
-    <div class="view" id="v-sum" role="tabpanel"><div class="cards" id="cards"></div></div>
+    <div class="view" id="v-sum" role="tabpanel"><div class="dash" id="cards"></div></div>
   </section>
   <aside class="d" id="detail" aria-label="Property detail"></aside>
 </div>
@@ -371,7 +453,14 @@ require([
       btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ts === sz)));
       try { localStorage.setItem("bt.tsize", sz); } catch (e) {}
     }
-    btns.forEach(b => b.addEventListener("click", () => setSize(b.dataset.ts)));
+    btns.forEach(b => b.addEventListener("click", () => { setSize(b.dataset.ts); if (b.dataset.ts === "max") setTimeout(() => vm.querySelector(".lh").scrollIntoView({ behavior: "smooth", block: "start" }), 220); }));
+    // Always-visible horizontal scrollbar above the table, kept in sync with the table
+    const hs = $("hs"), hsIn = $("hsIn"), tw = $("tw");
+    const syncW = () => { const t = tw.querySelector("table"); hsIn.style.width = t.scrollWidth + "px"; hs.hidden = t.scrollWidth <= tw.clientWidth + 1; hs.scrollLeft = tw.scrollLeft; };
+    hs.addEventListener("scroll", () => { if (Math.abs(tw.scrollLeft - hs.scrollLeft) > 1) tw.scrollLeft = hs.scrollLeft; });
+    tw.addEventListener("scroll", () => { if (Math.abs(hs.scrollLeft - tw.scrollLeft) > 1) hs.scrollLeft = tw.scrollLeft; });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(syncW); ro.observe(tw); ro.observe(tw.querySelector("table")); }
+    window.addEventListener("resize", syncW); syncW();
     let saved = "mid"; try { saved = localStorage.getItem("bt.tsize") || "mid"; } catch (e) {}
     setSize(saved);
   })();
@@ -422,11 +511,14 @@ require([
     if (v == null || v === "" || v === "__null") return "#9aa4ad";
     const name = nameOf(f, v);
     if (f === F.status && STATUS_COLORS[name]) return STATUS_COLORS[name];
-    const t = tone(name); if (t) return t.c;
+    const t = tone(f === F.grade ? v : name) || tone(name); if (t) return t.c;
     const g = GROUPS.find(x => x.field === f); const i = g && g.opts ? g.opts.findIndex(o => o.code === v) : 0;
     return PALETTE[Math.max(0, i) % PALETTE.length];
   }
-  const badge = (f, v) => v == null || v === "" ? "—" : `<span class="badge" style="background:${colorFor(f, v)}">${esc(nameOf(f, v))}</span>`;
+  let GRADE_DESC = new Map();
+  const gradeName = v => { const n = nameOf(F.grade, v), d = GRADE_DESC.get(v); return d ? `${n} · ${d}` : n; };
+  const labelOf = (f, v) => f && f === F.grade ? gradeName(v) : nameOf(f, v);
+  const badge = (f, v) => v == null || v === "" ? "—" : `<span class="badge" style="background:${colorFor(f, v)}">${esc(labelOf(f, v))}</span>`;
 
   // ---------- where clause ----------
   function where(skip) {
@@ -553,7 +645,7 @@ require([
       defaultSymbol: { type: "simple-marker", size: 7, color: "#9aa4ad", outline: { color: "white", width: 1 } }, defaultLabel: "Other / blank",
       uniqueValueInfos: g.opts.filter(o => o.code !== "__null").map(o => ({ value: o.code, label: o.name, symbol: { type: "simple-marker", size: 9, color: colorFor(colorBy, o.code), outline: { color: "white", width: 1.2 } } }))
     } : { type: "simple", symbol: { type: "simple-marker", size: 8, color: "#0f5c86", outline: { color: "white", width: 1 } } };
-    const choices = [["condition", "Condition"], ["priority", "Priority"], ["status", "Status"], ["grade", "Grade"]].filter(([k]) => F[k] && GROUPS.find(x => x.field === F[k]));
+    const choices = [["grade", "Grade"], ["priority", "Priority"], ["status", "Status"]].filter(([k]) => F[k] && GROUPS.find(x => x.field === F[k]));
     $("legend").innerHTML = `<div class="lt">Color by <span class="seg" role="group" aria-label="Color points by">${choices.map(([k, l]) => `<button type="button" data-f="${F[k]}" aria-pressed="${F[k] === colorBy}">${l}</button>`).join("")}</span></div>` +
       (g ? g.opts.filter(o => o.code !== "__null").map(o => `<div class="li"><span class="sw" style="background:${colorFor(colorBy, o.code)}"></span>${esc(o.name)}</div>`).join("") : "");
     $("legend").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { colorBy = b.dataset.f; applyRenderer(); }));
@@ -703,39 +795,187 @@ require([
     });
   }
 
-  // ---------- summary ----------
+  // ---------- summary dashboard ----------
   async function grouped(w, fields) {
     const r = await ql.queryFeatures({ where: w, groupByFieldsForStatistics: fields, outStatistics: [{ statisticType: "count", onStatisticField: OID, outStatisticFieldName: "n" }] });
     return r.features.map(x => x.attributes);
   }
-  const bars = pairs => { const max = Math.max(1, ...pairs.map(p => p[1])); return pairs.map(([n, v, c]) => `<div class="br"><span>${esc(n)}</span><span class="t" aria-hidden="true"><i style="width:${v / max * 100}%;background:${c || "#0f5c86"}"></i></span><span class="v">${v.toLocaleString()}</span></div>`).join(""); };
-  async function stackCard(w, gField, sField, title) {
-    if (!gField || !sField) return "";
-    const rs = await grouped(w, [gField, sField]), g = new Map();
-    rs.forEach(a => { const k = a[gField] ?? "(blank)"; if (!g.has(k)) g.set(k, new Map()); const s = (a[sField] == null || a[sField] === "") ? "__null" : a[sField]; g.get(k).set(s, (g.get(k).get(s) || 0) + (a.n ?? a.N ?? 0)); });
-    const tot = k => [...g.get(k).values()].reduce((s, n) => s + n, 0), max = Math.max(1, ...[...g.keys()].map(tot));
-    const series = (GROUPS.find(x => x.field === sField)?.opts || []);
-    const keys = [...g.keys()].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
-    return `<div class="card"><h3>${esc(title)}</h3>${keys.map(k => `<div class="br"><span>${esc(nameOf(gField, k))}</span><span class="t" aria-hidden="true">${series.map(s => { const n = g.get(k).get(s.code); return n ? `<i style="width:${n / max * 100}%;background:${colorFor(sField, s.code)}" title="${esc(s.name)}: ${n}"></i>` : ""; }).join("")}</span><span class="v">${tot(k).toLocaleString()}</span></div>`).join("")}
-      <div class="key">${series.map(s => `<span><span class="sw" style="background:${colorFor(sField, s.code)}"></span>${esc(s.name)}</span>`).join("")}</div>
-      <details style="margin-top:8px"><summary class="link" style="cursor:pointer">Data table</summary><table style="margin-top:6px"><thead><tr><th scope="col" style="padding:6px">Group</th>${series.map(s => `<th scope="col" style="padding:6px">${esc(s.name)}</th>`).join("")}</tr></thead><tbody>${keys.map(k => `<tr><th scope="row" style="padding:6px;text-align:left">${esc(nameOf(gField, k))}</th>${series.map(s => `<td>${g.get(k).get(s.code) || 0}</td>`).join("")}</tr>`).join("")}</tbody></table></details></div>`;
+  const N = a => a.n ?? a.N ?? 0;
+  const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
+  const fnum = n => Number(n || 0).toLocaleString("en-US");
+  const dv = v => esc(JSON.stringify(v));
+  const card = (cls, title, sub, body) => `<section class="dc ${cls}"><div class="dch"><h3>${esc(title)}</h3>${sub ? `<span>${esc(sub)}</span>` : ""}</div><div class="dcb">${body}</div></section>`;
+  const emptyMsg = m => `<div class="dempty">${esc(m)}</div>`;
+  async function statOf(w, field, type) {
+    const r = await ql.queryFeatures({ where: w, outStatistics: [{ statisticType: type, onStatisticField: field, outStatisticFieldName: "s" }] });
+    const a = r.features[0]?.attributes; return a ? (a.s ?? a.S ?? 0) : 0;
   }
-  async function countCard(w, field, title) {
-    if (!field) return "";
-    const rs = await grouped(w, [field]);
-    const pairs = rs.map(a => [nameOf(field, a[field]), a.n ?? a.N ?? 0, colorFor(field, a[field])]).sort((a, b) => b[1] - a[1]);
-    return `<div class="card"><h3>${esc(title)}</h3>${bars(pairs)}</div>`;
+  // click-to-filter: data-f / data-v (and optional data-f2 / data-v2)
+  function toggleSel(field, vals) {
+    const g = GROUPS.find(x => x.field === field) || (ISSUES.some(([f]) => f === field) ? GROUPS.find(x => x.key === "__issues") : null);
+    if (!g) return false;
+    if (g.key === "__issues") vals = [field];
+    const a = S.sel[g.key] = S.sel[g.key] || [];
+    const allOn = vals.every(v => a.includes(v));
+    vals.forEach(v => { const i = a.indexOf(v); if (allOn && i >= 0) a.splice(i, 1); if (!allOn && i < 0) a.push(v); });
+    return true;
   }
+  function wireDash() {
+    $("cards").querySelectorAll("[data-f]").forEach(el => {
+      const go = () => {
+        let ok = toggleSel(el.dataset.f, JSON.parse(el.dataset.v));
+        if (el.dataset.f2) ok = toggleSel(el.dataset.f2, JSON.parse(el.dataset.v2)) || ok;
+        if (ok) { S.preset = -1; syncUI(); refresh(); toast("Filter applied. Click again to remove it."); }
+      };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+    $("cards").querySelectorAll("[data-oid]").forEach(el => {
+      const go = () => { document.querySelector('nav [role=tab][data-v="map"]').click(); setTimeout(() => select(+el.dataset.oid, true), 300); };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    });
+  }
+  const clickAttrs = (f, vals, f2, vals2) => f ? ` tabindex="0" role="button" data-f="${esc(f)}" data-v="${dv(vals)}"${f2 ? ` data-f2="${esc(f2)}" data-v2="${dv(vals2)}"` : ""}` : "";
+
+  // --- chart builders ---
+  function donut(items, total, centerLabel) {
+    const R = 54, C2 = 2 * Math.PI * R; let off = 0;
+    const segs = items.filter(i => i.value > 0).map(i => { const len = i.value / Math.max(1, total) * C2; const s = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${i.color}" stroke-width="22" stroke-dasharray="${len} ${C2 - len}" stroke-dashoffset="${-off}" class="seg"${clickAttrs(i.f, i.v)}><title>${esc(i.label)}: ${fnum(i.value)} (${pct(i.value, total)}%)</title></circle>`; off += len; return s; }).join("");
+    const legend = items.map(i => `<li${clickAttrs(i.f, i.v)}><span class="sw" style="background:${i.color}"></span><span class="ll">${esc(i.label)}</span><b>${fnum(i.value)}</b><em>${pct(i.value, total)}%</em></li>`).join("");
+    return `<div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="${esc(centerLabel)}"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--panel2)" stroke-width="22"/><g transform="rotate(-90 70 70)">${segs}</g><text x="70" y="68" text-anchor="middle" class="dn">${fnum(total)}</text><text x="70" y="86" text-anchor="middle" class="dl">${esc(centerLabel)}</text></svg><ul class="dleg">${legend}</ul></div>`;
+  }
+  function hbars(items, opts = {}) {
+    if (!items.length) return emptyMsg(opts.empty || "No data for the current filters.");
+    const max = opts.max || Math.max(1, ...items.map(i => i.value));
+    return `<div class="hb">${items.map(i => `<div class="hbr"${clickAttrs(i.f, i.v)}><span class="hbl" title="${esc(i.label)}">${esc(i.label)}</span><span class="hbt"><i style="width:${Math.max(1.5, i.value / max * 100)}%;background:${i.color || "var(--brand2)"}"></i></span><span class="hbv">${opts.fmt ? opts.fmt(i.value) : fnum(i.value)}</span></div>`).join("")}</div>`;
+  }
+  function stacked(rowsIn, series, rowField, serField) {
+    if (!rowsIn.length) return emptyMsg("No data for the current filters.");
+    const max = Math.max(1, ...rowsIn.map(r => r.total));
+    return `<div class="hb">${rowsIn.map(r => `<div class="hbr"><span class="hbl"${clickAttrs(rowField, [r.code])}>${esc(r.label)}</span><span class="hbt"><span class="stk" style="width:${Math.max(1.5, r.total / max * 100)}%">${series.map(s => { const n = r.by.get(s.code) || 0; return n ? `<i style="flex:${n};background:${s.color}"${clickAttrs(rowField, [r.code], serField, s.codes || [s.code])}><title>${esc(r.label)} · ${esc(s.label)}: ${fnum(n)}</title></i>` : ""; }).join("")}</span></span><span class="hbv">${fnum(r.total)}</span></div>`).join("")}</div>
+      <div class="key">${series.map(s => `<span><span class="sw" style="background:${s.color}"></span>${esc(s.label)}</span>`).join("")}</div>`;
+  }
+  function columns(items) {
+    const max = Math.max(1, ...items.map(i => i.value));
+    return `<div class="cols">${items.map(i => `<div class="col" title="${esc(i.label)}: ${fnum(i.value)}"><span class="cv">${fnum(i.value)}</span><span class="cb"><i style="height:${Math.max(2, i.value / max * 100)}%;background:${i.color || "var(--brand2)"}"></i></span><span class="cl">${esc(i.label)}</span></div>`).join("")}</div>`;
+  }
+
+  // status helpers (blank status = Not Started)
+  const statusKey = v => (v == null || v === "") ? "Not Started" : v;
+  const statusCodes = s => s === "Not Started" ? ["Not Started", "__null"] : [s];
+
   async function renderSummary(w) {
-    const parts = await Promise.all([
-      stackCard(w, F.district, F.condition, "Condition by district"),
-      F.status ? stackCard(w, F.district, F.status, "Mitigation status by district") : countCard(w, F.priority, "Properties by priority"),
-      ISSUES.length ? Promise.all(ISSUES.map(([f]) => count(`(${w}) AND ${yesSQL(f)}`))).then(ns => `<div class="card"><h3>Most frequent observed issues</h3>${bars(ISSUES.map(([, l], i) => [l, ns[i]]).sort((a, b) => b[1] - a[1]))}</div>`) : "",
-      countCard(w, F.recAction, "Recommended action"),
-      F.status ? countCard(w, F.priority, "Properties by priority") : "",
-      countCard(w, F.grade, "Properties by grade")
-    ].map(p => Promise.resolve(p).catch(() => "")));
-    $("cards").innerHTML = parts.join("") || `<div class="empty">No summary fields found.</div>`;
+    const T = {};
+    const jobs = {
+      total: count(w),
+      open: F.status ? count(`(${w}) AND ${openSQL()}`) : (F.openCase ? count(`(${w}) AND ${yesSQL(F.openCase)}`) : null),
+      overdue: dueIsDate() ? count(`(${w}) AND ${overdueSQL()}`) : null,
+      unassigned: F.assigned && F.status ? count(`(${w}) AND ${openSQL()} AND ${blankSQL(F.assigned)}`) : null,
+      dangerous: F.dangerous ? count(`(${w}) AND ${yesSQL(F.dangerous)}`) : null,
+      immediate: F.immediate ? count(`(${w}) AND ${yesSQL(F.immediate)}`) : null,
+      avgScore: F.score && ftype(F.score) === "number" ? statOf(w, F.score, "avg") : null,
+      cost: F.cost && ftype(F.cost) === "number" ? statOf(F.status ? `(${w}) AND ${openSQL()}` : w, F.cost, "sum") : null,
+      grade: F.grade ? grouped(w, [F.grade]) : null,
+      status: F.status ? grouped(w, [F.status]) : null,
+      prioStatus: F.priority && F.status ? grouped(w, [F.priority, F.status]) : (F.priority ? grouped(w, [F.priority]) : null),
+      matrix: F.grade && F.priority ? grouped(w, [F.grade, F.priority]) : null,
+      issues: ISSUES.length ? Promise.all(ISSUES.map(([f]) => count(`(${w}) AND ${yesSQL(f)}`))) : null,
+      rec: F.recAction ? grouped(w, [F.recAction]) : null,
+      load: F.assigned && F.status ? grouped(`(${w}) AND ${openSQL()}`, [F.assigned, F.status]) : null,
+      due: dueIsDate() ? ql.queryFeatures({ where: `(${w}) AND ${openSQL()} AND ${F.due} IS NOT NULL`, outFields: [F.due], returnGeometry: false, num: 5000 }) : null,
+      comps: (() => { const cs = C.componentRatings.map(([f, l]) => [real(f), l]).filter(([f]) => f && ftype(f) === "number"); if (!cs.length) return null;
+        return ql.queryFeatures({ where: w, outStatistics: cs.flatMap(([f], i) => [{ statisticType: "avg", onStatisticField: f, outStatisticFieldName: "a" + i }, { statisticType: "max", onStatisticField: f, outStatisticFieldName: "m" + i }]) }).then(r => ({ cs, a: r.features[0]?.attributes || {} })); })(),
+      action: (F.priority || F.score) ? ql.queryFeatures({ where: F.status ? `(${w}) AND ${openSQL()}` : w, outFields: ["*"], returnGeometry: false, num: 8, orderByFields: [F.priority ? F.priority + " ASC" : null, F.score ? F.score + " ASC" : null].filter(Boolean) }) : null
+    };
+    await Promise.all(Object.entries(jobs).map(async ([k, p]) => { try { T[k] = p ? await p : null; } catch (e) { console.warn(k, e); T[k] = null; } }));
+    const total = T.total || 0, out = [];
+    const flt = where() !== "1=1";
+
+    // KPI tiles
+    const tiles = [["Properties surveyed", fnum(total), flt ? "matching current filters" : "in the survey", ""]];
+    if (T.open != null) tiles.push([F.status ? "Open mitigation cases" : "Open code cases", fnum(T.open), `${pct(T.open, total)}% of properties`, "info"]);
+    if (F.status && T.open != null) tiles.push(["Resolved", fnum(total - T.open), `${pct(total - T.open, total)}% abated or closed`, "good"]);
+    if (T.dangerous != null) tiles.push(["Dangerous", fnum(T.dangerous), `${pct(T.dangerous, total)}% of properties`, T.dangerous ? "bad" : ""]);
+    if (T.immediate != null) tiles.push(["Immediate inspection", fnum(T.immediate), "flagged by surveyors", T.immediate ? "bad" : ""]);
+    if (T.overdue != null) tiles.push(["Past due", fnum(T.overdue), "open cases past due date", T.overdue ? "bad" : ""]);
+    if (T.unassigned != null) tiles.push(["Unassigned", fnum(T.unassigned), "open cases with no owner", T.unassigned ? "warn" : ""]);
+    if (T.avgScore != null) tiles.push(["Avg. property score", Number(T.avgScore).toFixed(1), "0–100, higher is better", ""]);
+    if (T.cost != null) tiles.push(["Est. abatement cost", "$" + fnum(Math.round(T.cost)), F.status ? "open cases" : "all properties", ""]);
+    out.push(`<div class="dk">${tiles.map(([l, v, s, t]) => `<div class="dkt ${t}"><span class="dkl">${esc(l)}</span><b>${v}</b><span class="dks">${esc(s)}</span></div>`).join("")}</div>`);
+
+    // Grade donut
+    if (T.grade) {
+      const m = new Map(); T.grade.forEach(a => { const k = a[F.grade] == null || a[F.grade] === "" ? "__null" : a[F.grade]; m.set(k, (m.get(k) || 0) + N(a)); });
+      const order = (GROUPS.find(g => g.field === F.grade)?.opts || []).map(o => o.code);
+      const keys = [...order.filter(k => m.has(k)), ...[...m.keys()].filter(k => !order.includes(k))];
+      out.push(card("c4", "Properties by grade", "Click to filter", donut(keys.map(k => ({ label: k === "__null" ? "(no grade)" : gradeName(k), value: m.get(k), color: colorFor(F.grade, k), f: F.grade, v: [k] })), total, "properties")));
+    }
+    // Mitigation pipeline
+    if (T.status) {
+      const m = new Map(); T.status.forEach(a => { const k = statusKey(a[F.status]); m.set(k, (m.get(k) || 0) + N(a)); });
+      const sts = [...C.statuses, ...[...m.keys()].filter(k => !C.statuses.includes(k))];
+      const max = Math.max(1, ...m.values());
+      const body = `<div class="pipe">${sts.map((st, i) => { const n = m.get(st) || 0; return `<div class="pst"${clickAttrs(F.status, statusCodes(st))}><span class="psb" style="background:${STATUS_COLORS[st] || "#6b7785"}"></span><span class="psn">${i + 1}</span><b>${fnum(n)}</b><span class="psl">${esc(st)}</span><span class="psbar"><i style="width:${n / max * 100}%;background:${STATUS_COLORS[st] || "#6b7785"}"></i></span><span class="psp">${pct(n, total)}%</span></div>`; }).join("")}</div>
+        ${T.open != null ? `<div class="prog"><div class="progt"><span>Resolution progress</span><b>${pct(total - T.open, total)}% resolved</b></div><span class="progb"><i style="width:${pct(total - T.open, total)}%"></i></span></div>` : ""}`;
+      out.push(card("c8", "Mitigation pipeline", "Blank status counts as Not Started · click a stage to filter", body));
+    }
+    // Priority x status
+    if (T.prioStatus && F.priority) {
+      const rowsM = new Map();
+      T.prioStatus.forEach(a => { const p = a[F.priority] == null || a[F.priority] === "" ? "__null" : a[F.priority]; if (!rowsM.has(p)) rowsM.set(p, new Map()); const k = F.status ? statusKey(a[F.status]) : "all"; rowsM.get(p).set(k, (rowsM.get(p).get(k) || 0) + N(a)); });
+      const order = (GROUPS.find(g => g.field === F.priority)?.opts || []).map(o => o.code);
+      const keys = [...order.filter(k => rowsM.has(k)), ...[...rowsM.keys()].filter(k => !order.includes(k))];
+      const rowsArr = keys.map(k => ({ code: k, label: k === "__null" ? "(no priority)" : nameOf(F.priority, k), by: rowsM.get(k), total: [...rowsM.get(k).values()].reduce((x, y) => x + y, 0) }));
+      const series = F.status ? C.statuses.map(st => ({ code: st, codes: statusCodes(st), label: st, color: STATUS_COLORS[st] || "#6b7785" })) : [{ code: "all", label: "Properties", color: "var(--brand2)" }];
+      out.push(card("c6", "Workload by priority", F.status ? "Mitigation status within each priority level" : "", stacked(rowsArr, series, F.priority, F.status)));
+    }
+    // Risk matrix grade x priority
+    if (T.matrix) {
+      const gO = (GROUPS.find(g => g.field === F.grade)?.opts || []).map(o => o.code).filter(c => c !== "__null");
+      const pO = (GROUPS.find(g => g.field === F.priority)?.opts || []).map(o => o.code).filter(c => c !== "__null");
+      const m = new Map(); let mx = 1;
+      T.matrix.forEach(a => { const k = a[F.grade] + "|" + a[F.priority]; m.set(k, (m.get(k) || 0) + N(a)); mx = Math.max(mx, m.get(k)); });
+      const body = `<div class="mx" style="grid-template-columns:minmax(110px,auto) repeat(${pO.length},1fr)"><span></span>${pO.map(p => `<span class="mxh">${esc(nameOf(F.priority, p))}</span>`).join("")}
+        ${gO.map(g => `<span class="mxr"><span class="sw" style="background:${colorFor(F.grade, g)}"></span>${esc(gradeName(g))}</span>${pO.map(p => { const n = m.get(g + "|" + p) || 0, a = n ? 0.12 + 0.88 * n / mx : 0; return `<span class="mxc${a > 0.55 ? " dk2" : ""}" style="background:rgba(15,92,134,${a.toFixed(2)})"${n ? clickAttrs(F.grade, [g], F.priority, [p]) : ""} title="${esc(gradeName(g))} · ${esc(nameOf(F.priority, p))}: ${n}">${n ? fnum(n) : "·"}</span>`; }).join("")}`).join("")}</div>`;
+      out.push(card("c6", "Risk matrix: grade × priority", "Darker = more properties · click a cell to filter", body));
+    }
+    // Issues
+    if (T.issues) out.push(card("c6", "Most common observed issues", "Click to filter", hbars(ISSUES.map(([f, l], i) => ({ label: l, value: T.issues[i], f, v: [f], color: "#b86a12" })).sort((a, b) => b.value - a.value))));
+    // Recommended action
+    if (T.rec) out.push(card("c6", "Recommended actions", "Click to filter", hbars(T.rec.filter(a => a[F.recAction] != null && a[F.recAction] !== "").map(a => ({ label: nameOf(F.recAction, a[F.recAction]), value: N(a), f: F.recAction, v: [a[F.recAction]], color: tone(nameOf(F.recAction, a[F.recAction]))?.c || "var(--brand2)" })).sort((a, b) => b.value - a.value))));
+    // Staff workload
+    if (T.load) {
+      const rowsM = new Map();
+      T.load.forEach(a => { const p = a[F.assigned] == null || a[F.assigned] === "" ? "__null" : a[F.assigned]; if (!rowsM.has(p)) rowsM.set(p, new Map()); const k = statusKey(a[F.status]); rowsM.get(p).set(k, (rowsM.get(p).get(k) || 0) + N(a)); });
+      const rowsArr = [...rowsM.keys()].map(k => ({ code: k, label: k === "__null" ? "Unassigned" : String(k), by: rowsM.get(k), total: [...rowsM.get(k).values()].reduce((x, y) => x + y, 0) })).sort((a, b) => (a.code === "__null") - (b.code === "__null") || b.total - a.total).slice(0, 10);
+      const series = C.statuses.filter(st => !C.closedStatuses.includes(st)).map(st => ({ code: st, codes: statusCodes(st), label: st, color: STATUS_COLORS[st] || "#6b7785" }));
+      out.push(card("c6", "Open cases by staff member", "Assign cases in the property panel", rowsArr.length ? stacked(rowsArr, series, F.assigned, F.status) : emptyMsg("No open cases.")));
+    }
+    // Due timeline
+    if (T.due) {
+      const now = new Date(), b = [{ label: "Past due", value: 0, color: "#b8401f" }];
+      for (let i = 0; i < 6; i++) { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); b.push({ label: d.toLocaleDateString("en-US", { month: "short", year: i === 0 || d.getMonth() === 0 ? "2-digit" : undefined }), y: d.getFullYear(), m: d.getMonth(), value: 0 }); }
+      b.push({ label: "Later", value: 0, color: "#5b6670" });
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      T.due.features.forEach(f => { const v = f.attributes[F.due]; if (v == null) return; if (v < today) { b[0].value++; return; } const d = new Date(v); const i = b.findIndex(x => x.y === d.getFullYear() && x.m === d.getMonth()); (i > 0 ? b[i] : b[b.length - 1]).value++; });
+      out.push(card("c6", "Upcoming due dates", "Open cases by due month", T.due.features.length ? columns(b) : emptyMsg("No due dates set yet. Add due dates in the property panel to see the schedule here.")));
+    }
+    // Component ratings
+    if (T.comps) {
+      const { cs, a } = T.comps; const items = cs.map(([f, l], i) => ({ label: l, value: Number(a["a" + i] ?? a["A" + i] ?? 0), mx: Number(a["m" + i] ?? a["M" + i] ?? 0) }));
+      const scale = Math.max(1, ...items.map(i => i.mx));
+      items.forEach(i => { const r = i.value / scale; i.color = r < 0.5 ? "#b8401f" : r < 0.75 ? "#b86a12" : "#2e7d4f"; });
+      out.push(card("c6", "Average component condition", `Lowest-rated building components first · scale 0–${scale}`, hbars(items.sort((x, y) => x.value - y.value), { max: scale, fmt: v => v.toFixed(2) })));
+    }
+    // Action list
+    if (T.action) {
+      const fs = T.action.features;
+      const body = fs.length ? `<ol class="al">${fs.map(f => { const a = f.attributes; return `<li tabindex="0" role="button" data-oid="${a[OID]}"><span class="alx"><b>${esc(a[F.address] || "(no address)")}</b><span>${esc([F.recAction ? nameOf(F.recAction, a[F.recAction]) : "", F.status ? statusKey(a[F.status]) : ""].filter(x => x && x !== "—").join(" · "))}</span></span>${F.grade ? badge(F.grade, a[F.grade]) : ""}${F.priority ? badge(F.priority, a[F.priority]) : ""}</li>`; }).join("")}</ol>` : emptyMsg("No open cases match the current filters.");
+      out.push(card("c6", "Action list: top priority open cases", "Click a property to open it on the map", body));
+    }
+    $("cards").innerHTML = `<div class="dhead"><div><h2>Operations dashboard</h2><span>${flt ? "Showing properties that match your filters" : "All surveyed properties"} · updated ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span></div></div>` + out.join("");
+    wireDash();
   }
 
   // ---------- CSV ----------
@@ -770,6 +1010,7 @@ require([
     currentView = t.dataset.v;
     document.querySelectorAll("nav [role=tab]").forEach(x => x.setAttribute("aria-selected", String(x === t)));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + currentView));
+    $("kpis").hidden = currentView === "sum";   // the dashboard has its own summary tiles
     refresh();
   }));
   view.on("click", async e => {
@@ -791,13 +1032,21 @@ require([
       RANGES = C.rangeFilters.map(([f, l]) => ({ field: real(f), label: l })).filter(r => r.field && ftype(r.field) === "number");
       GROUPS = C.checkboxFilters.map(([f, l]) => f === "__issues" ? { key: "__issues", label: l } : { key: real(f), field: real(f), label: l })
         .filter(g => g.key && (g.key !== "__issues" || ISSUES.length));
+      if (F.grade && F.condition && F.grade !== F.condition) {
+        try {
+          const best = new Map();
+          (await Promise.race([grouped("1=1", [F.grade, F.condition]), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))])).forEach(a => { const g = a[F.grade], c = a[F.condition], n = a.n ?? a.N ?? 0; if (g == null || c == null || c === "") return; if (!best.has(g) || best.get(g)[1] < n) best.set(g, [c, n]); });
+          best.forEach(([c], g) => GRADE_DESC.set(g, nameOf(F.condition, c)));
+        } catch (e) { }
+      }
       await Promise.all(GROUPS.map(g => loadOpts(g).catch(() => { g.opts = []; })));
+      const gg = GROUPS.find(g => g.field === F.grade); if (gg && gg.opts) gg.opts.forEach(o => { if (o.code !== "__null") o.name = gradeName(o.code); });
       GROUPS = GROUPS.filter(g => g.opts && g.opts.length);
       if (F.assigned) STAFF = (GROUPS.find(g => g.field === F.assigned)?.opts || []).map(o => o.code).filter(c => c !== "__null");
-      COLS = [["address", "Address"], ["district", "District"], ["landUse", "Land use"], ["occupancy", "Occupancy"], ["condition", "Condition"], ["grade", "Grade"], ["score", "Score"],
+      COLS = [["address", "Address"], ["district", "District"], ["landUse", "Land use"], ["occupancy", "Occupancy"], ["grade", "Grade"], ["score", "Score"],
         ["priority", "Priority"], ["recAction", "Recommended action"], ["surveyed", "Surveyed"], ["status", "Mitigation"], ["assigned", "Assigned"], ["due", "Due"]].filter(([k]) => F[k]);
       sort = F.score ? { k: "score", d: "ASC" } : { k: COLS[0][0], d: "ASC" };
-      colorBy = F.condition || F.priority || F.status || null;
+      colorBy = F.grade || F.condition || F.priority || F.status || null;
       buildFilters(); applyRenderer();
       try { const p = new Portal({ url: C.portalUrl }); await p.load(); $("user").textContent = p.user?.fullName || ""; } catch (e) { }
       layerView = await view.whenLayerView(layer);
