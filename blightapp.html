@@ -30,7 +30,7 @@ var CONFIG = {
   title: "Blight Tracker",
 
   // Brand colors (City of Brownsville style). Change these hex codes to adjust the whole app.
-  theme: { primary: "#13294b", secondary: "#1d5c99", accent: "#f2b31b" },
+  theme: { primary: "#4b1d34", secondary: "#9e325b", accent: "#396e7d" },
   subtitle: "Code Compliance",
   basemap: "gray-vector",
 
@@ -140,7 +140,7 @@ var CONFIG = {
 </script>
 <style>
 :root{--bg:#f4f6f8;--panel:#fff;--panel2:#f9fafb;--line:#e3e7ec;--ink:#14202b;--muted:#56636f;
---brand:#13294b;--brand2:#1d5c99;--accent:#f2b31b;--warn:#b8401f;--focus:#1f7ae0;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+--brand:#4b1d34;--brand2:#9e325b;--accent:#396e7d;--warn:#b8401f;--focus:#1f7ae0;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -333,6 +333,62 @@ nav button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--accent)}
 .chip[aria-pressed=true],.tsize button[aria-pressed=true],.btn.p{background:var(--brand2);border-color:var(--brand2)}
 .cnt{background:var(--brand)}
 .progb i{background:linear-gradient(90deg,var(--brand2),#2e7d4f)}
+/* ---------- Blight Assistant ---------- */
+aside.f{padding-block-end:84px}
+#demoTag{inset-inline-start:74px;inset-block-end:28px}
+body.ai-on #demoTag{display:none}
+#aiFab{position:fixed;inset-block-end:16px;inset-inline-start:16px;z-index:55;inline-size:50px;block-size:50px;border-radius:50%;border:0;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--brand2),var(--brand) 55%,var(--accent));box-shadow:0 6px 18px rgba(30,10,20,.35),0 0 0 3px rgba(255,255,255,.9);display:grid;place-items:center;transition:transform .15s ease,box-shadow .15s ease}
+#aiFab:hover{transform:scale(1.07);box-shadow:0 8px 22px rgba(30,10,20,.45),0 0 0 3px #fff}
+#aiFab.off{display:none}
+#aiFab::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--brand2);opacity:0;animation:aip 2.8s ease-out 1.2s 3}
+@keyframes aip{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+#aiPanel{position:fixed;inset-block-end:16px;inset-inline-start:16px;z-index:70;inline-size:min(410px,calc(100vw - 32px));block-size:min(620px,calc(100vh - 88px));
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(20,8,14,.28),0 2px 6px rgba(20,8,14,.12);display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom left;animation:aiin .18s ease-out}
+#aiPanel[hidden]{display:none}
+@keyframes aiin{from{transform:scale(.92) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.aih{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border-block-end:3px solid var(--accent)}
+.aiic{inline-size:32px;block-size:32px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.aiht{display:flex;flex-direction:column;line-height:1.2;min-inline-size:0}.aiht b{font-size:15px}.aiht small{font-size:11.5px;opacity:.85}
+.aibeta{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 8px;margin-inline-start:auto}
+.aihb{background:none;border:0;color:#fff;inline-size:30px;block-size:30px;border-radius:6px;cursor:pointer;display:grid;place-items:center;opacity:.9}.aihb:hover{background:rgba(255,255,255,.16);opacity:1}
+#aiLog{flex:1;overflow:auto;padding:14px 12px 6px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.aim{display:flex;gap:8px;align-items:flex-start;max-inline-size:100%}
+.aim.me{justify-content:flex-end}
+.aim.me .aibb{background:var(--brand2);color:#fff;border-radius:14px 14px 4px 14px;max-inline-size:82%;white-space:pre-wrap}
+.aim.bot .aibb{background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-inline-size:calc(100% - 36px);flex:1;box-shadow:var(--shadow)}
+.aibb{padding:9px 12px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.aibb p{margin:0 0 6px}.aibb p:last-child{margin-block-end:0}
+.aiav{inline-size:28px;block-size:28px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--brand2),var(--accent))}
+.aiul{margin:4px 0 6px;padding-inline-start:18px}.aiul li{margin:2px 0}
+.ains{color:var(--muted);font-size:12px}
+.aiins{background:#f3f8f9;border-inline-start:3px solid var(--accent);padding:6px 8px;border-radius:4px;font-size:13px}
+.aipl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.aipl span{font-size:11.5px;background:#f6edf1;color:var(--brand);border:1px solid #e7cfd9;border-radius:999px;padding:1px 8px}
+.aiacts{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:8px}
+.aia{border:1px solid var(--brand2);background:var(--brand2);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.aia:hover{filter:brightness(1.1)}
+.aia.s{background:var(--panel);color:var(--brand2)}
+.aibars{display:flex;flex-direction:column;gap:3px;margin:6px 0}
+.aibr{display:grid;grid-template-columns:minmax(0,42%) 1fr auto;gap:8px;align-items:center;background:none;border:0;border-radius:6px;padding:3px 4px;cursor:pointer;text-align:start;font-size:12.5px}
+.aibr:hover{background:var(--panel2);outline:1px solid var(--line)}
+.aibr .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aibr .t{block-size:10px;background:#eef0f3;border-radius:5px;overflow:hidden}.aibr .t i{display:block;block-size:100%;border-radius:5px}
+.aibr .n{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+.ailist{display:flex;flex-direction:column;gap:4px;margin-block-start:6px}
+.aili{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer}
+.aili:hover{border-color:var(--brand2)}.aili .ad{font-weight:600;font-size:13px}.aili .mt{font-size:12px;color:var(--muted)}.aili .badge{font-size:10.5px;padding:0 6px}
+.aidl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:12.5px}.aidl dt{color:var(--muted)}.aidl dd{margin:0}
+.aiod{background:#fdecea;color:#8a1c1c;border-radius:999px;padding:0 6px;font-size:11px;font-weight:600}
+.aidots{display:inline-flex;gap:4px;padding:4px 0}.aidots i{inline-size:7px;block-size:7px;border-radius:50%;background:var(--brand2);opacity:.35;animation:aid 1s infinite}
+.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aid{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+#aiSug{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 4px;background:var(--bg)}#aiSug:empty{display:none}
+.aisg{border:1px solid #e1c6d2;background:var(--panel);color:var(--brand);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}.aisg:hover{background:#f6edf1;border-color:var(--brand2)}
+#aiForm{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-block-start:1px solid var(--line);background:var(--panel)}
+#aiIn{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-block-size:110px;font-size:13.5px;line-height:1.4;background:var(--panel2)}
+#aiIn:focus{outline:2px solid var(--brand2);outline-offset:0;background:var(--panel)}
+#aiSend{inline-size:36px;block-size:36px;border:0;border-radius:10px;background:var(--brand2);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none}#aiSend:disabled{opacity:.5;cursor:default}
+.aif{display:flex;flex-direction:column;gap:2px;padding:0 12px 10px;background:var(--panel);font-size:11.5px;color:var(--muted)}
+.aif label{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)}.aif input{accent-color:var(--brand2)}
+@media (prefers-reduced-motion:reduce){#aiFab::after,#aiPanel,.aidots i{animation:none}}
 </style>
 </head>
 <body>
@@ -352,15 +408,35 @@ nav button[aria-selected=true]{box-shadow:inset 0 -3px 0 var(--accent)}
   </div>
 </div>
 <div id="demoTag">DEMO · Fictional data</div>
+<button type="button" id="aiFab" aria-label="Open Blight Assistant" aria-expanded="false" aria-controls="aiPanel" title="Ask the Blight Assistant">
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M10 2.5l1.6 4.4a4 4 0 0 0 2.5 2.5L18.5 11l-4.4 1.6a4 4 0 0 0-2.5 2.5L10 19.5l-1.6-4.4a4 4 0 0 0-2.5-2.5L1.5 11l4.4-1.6a4 4 0 0 0 2.5-2.5zM18.5 14l.8 2.2a2 2 0 0 0 1.2 1.2l2.2.8-2.2.8a2 2 0 0 0-1.2 1.2l-.8 2.2-.8-2.2a2 2 0 0 0-1.2-1.2l-2.2-.8 2.2-.8a2 2 0 0 0 1.2-1.2z"/></svg>
+</button>
+<section id="aiPanel" role="dialog" aria-label="Blight Assistant" hidden>
+  <div class="aih">
+    <span class="aiic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2.5l1.6 4.4a4 4 0 0 0 2.5 2.5L18.5 11l-4.4 1.6a4 4 0 0 0-2.5 2.5L10 19.5l-1.6-4.4a4 4 0 0 0-2.5-2.5L1.5 11l4.4-1.6a4 4 0 0 0 2.5-2.5zM18.5 14l.8 2.2a2 2 0 0 0 1.2 1.2l2.2.8-2.2.8a2 2 0 0 0-1.2 1.2l-.8 2.2-.8-2.2a2 2 0 0 0-1.2-1.2l-2.2-.8 2.2-.8a2 2 0 0 0 1.2-1.2z"/></svg></span>
+    <div class="aiht"><b>Blight Assistant</b><small>Ask about surveys &amp; mitigation</small></div>
+    <span class="aibeta">Beta</span>
+    <button type="button" class="aihb" id="aiNew" aria-label="Start a new conversation" title="New conversation"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg></button>
+    <button type="button" class="aihb" id="aiMin" aria-label="Minimize assistant" title="Minimize"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 6.5l4 4 4-4"/></svg></button>
+  </div>
+  <div id="aiLog" aria-live="polite"></div>
+  <div id="aiSug" aria-label="Suggested questions"></div>
+  <form id="aiForm" autocomplete="off">
+    <label class="sr" for="aiIn">Ask a question about the blight data</label>
+    <textarea id="aiIn" rows="1" placeholder="Ask about the data…"></textarea>
+    <button type="submit" id="aiSend" aria-label="Send question"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M1.7 1.6l12.8 6a.5.5 0 0 1 0 .8l-12.8 6a.5.5 0 0 1-.7-.6L2.8 8 1 2.2a.5.5 0 0 1 .7-.6zM3.7 8.7l-1.2 4 9.8-4.7zm0-1.4h8.6L2.5 3.3z"/></svg></button>
+  </form>
+  <div class="aif"><label><input type="checkbox" id="aiScope"> Only use my current filters</label><span>Answers are calculated from the live survey layer.</span></div>
+</section>
 <a class="skip" href="#work">Skip to results</a>
 <header>
   <div class="brand">
     <svg class="logo" width="120" height="46" viewBox="0 0 120 46" role="img" aria-label="Placeholder logo" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="23" cy="23" r="21" fill="none" stroke="#f2b31b" stroke-width="2.5"/>
+      <circle cx="23" cy="23" r="21" fill="none" stroke="#9fd0da" stroke-width="2.5"/>
       <circle cx="23" cy="23" r="16.5" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/>
       <path d="M13 31h20v2H13zM15 20h16l-8-6zM16 21.5h2.4v8.5H16zM21.8 21.5h2.4v8.5h-2.4zM27.6 21.5H30v8.5h-2.4z" fill="#ffffff"/>
       <text x="52" y="21" fill="#ffffff" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="1.5">CITY</text>
-      <text x="52" y="36" fill="#f2b31b" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="600" letter-spacing="2.2">LOGO</text>
+      <text x="52" y="36" fill="#9fd0da" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="600" letter-spacing="2.2">LOGO</text>
     </svg>
     <div class="bt"><span id="appTitle">Blight Tracker</span><small id="appSub"></small></div>
   </div>
@@ -408,8 +484,8 @@ require([
 ], (esriConfig, OAuthInfo, esriId, Portal, EsriMap, MapView, FeatureLayer, Home, WebMap, Layer, MapImageLayer, LayerList, Expand) => {
   const C = CONFIG, $ = id => document.getElementById(id);
   if (C.theme) { const rs = document.documentElement.style; if (C.theme.primary) rs.setProperty("--brand", C.theme.primary); if (C.theme.secondary) rs.setProperty("--brand2", C.theme.secondary); if (C.theme.accent) rs.setProperty("--accent", C.theme.accent); }
-  const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = m ? parseInt(m[1], 16) : 0x1d5c99; return [n >> 16 & 255, n >> 8 & 255, n & 255].join(","); };
-  const BRAND2 = (C.theme && C.theme.secondary) || "#1d5c99";
+  const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); const n = m ? parseInt(m[1], 16) : 0x9e325b; return [n >> 16 & 255, n >> 8 & 255, n & 255].join(","); };
+  const BRAND2 = (C.theme && C.theme.secondary) || "#9e325b";
   $("appTitle").textContent = C.title; $("appSub").textContent = C.subtitle;
   document.title = C.title + " · City of Brownsville (Demo)";
   esriConfig.portalUrl = C.portalUrl;
@@ -489,7 +565,7 @@ require([
   })();
 
   let OID, F = {}, GROUPS = [], RANGES = [], ISSUES = [], layerView, hl = null, selected = null, canEdit = false, colorBy = null, rows = [], currentView = "map", STAFF = [];
-  const S = { q: "", sel: {}, yes: [], range: {}, dFrom: "", dTo: "", overdue: false, unassigned: false, preset: -1 };
+  const S = { q: "", sel: {}, yes: [], range: {}, dFrom: "", dTo: "", overdue: false, unassigned: false, preset: -1, ai: null };
 
   // ---------- field helpers ----------
   const fieldOf = n => n ? ql.getField(n) : null;
@@ -572,6 +648,7 @@ require([
     }
     if (S.overdue) c.push(overdueSQL());
     if (S.unassigned && F.assigned) c.push(`(${blankSQL(F.assigned)} AND ${openSQL()})`);
+    if (S.ai) c.push(`(${S.ai.sql})`);
     return c.length ? c.join(" AND ") : "1=1";
   }
   const count = w => ql.queryFeatureCount({ where: w });
@@ -630,7 +707,7 @@ require([
       syncUI(); refresh();
     }));
   }
-  function clearState() { S.q = ""; S.sel = {}; S.yes = []; S.range = {}; S.dFrom = S.dTo = ""; S.overdue = S.unassigned = false; S.preset = -1; }
+  function clearState() { S.q = ""; S.sel = {}; S.yes = []; S.range = {}; S.dFrom = S.dTo = ""; S.overdue = S.unassigned = false; S.preset = -1; S.ai = null; }
   function syncUI() {
     GROUPS.forEach(g => { g.boxes.forEach(([cb, code]) => cb.checked = (S.sel[g.key] || []).includes(code)); const n = (S.sel[g.key] || []).length; g.cntEl.textContent = n; g.cntEl.hidden = !n; });
     $("ranges").querySelectorAll("input").forEach(inp => { const r = RANGES[+inp.dataset.r]; inp.value = (S.range[r.field] || {})[inp.dataset.m] ?? ""; });
@@ -648,6 +725,7 @@ require([
     if (S.dTo) add("Surveyed to " + S.dTo, () => S.dTo = "");
     if (S.overdue) add("Past due", () => S.overdue = false);
     if (S.unassigned) add("Unassigned", () => S.unassigned = false);
+    if (S.ai) add("Assistant: " + S.ai.label, () => S.ai = null);
   }
   async function countGroup(g) {
     try {
@@ -1041,6 +1119,438 @@ require([
     const g = hit.results.find(r => r.graphic && r.graphic.layer === layer)?.graphic;
     if (g) select(g.attributes[OID]);
   });
+
+  // ---------- Blight Assistant (chat) ----------
+  // A built-in natural-language assistant. It turns plain-English questions into queries
+  // against the live survey layer (no data is sent anywhere else).
+  const AI = { last: null, acts: new Map(), n: 0, greeted: false };
+  const lc = s => String(s ?? "").toLowerCase();
+  const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const wb = src => new RegExp("(?:^|[^a-z0-9])(?:" + src + ")(?=$|[^a-z0-9])", "i");
+  const OPS = "(below|under|less than|lower than|fewer than|smaller than|<=|<|above|over|more than|greater than|higher than|at least|at most|no more than|no less than|>=|>)";
+  const opOf = o => { o = lc(o).trim(); if (/^(<=|at most|no more than)$/.test(o)) return "<="; if (/^(>=|at least|no less than)$/.test(o)) return ">="; if (/^(<|below|under|less than|lower than|fewer than|smaller than)$/.test(o)) return "<"; return ">"; };
+  const numOf = s => { s = String(s).replace(/[$,]/g, "").replace(/\.$/, ""); const k = /k$/i.test(s); const n = parseFloat(s); return k ? n * 1000 : n; };
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const pick = (a, k) => a[k] ?? a[k.toUpperCase()] ?? a[k.toLowerCase()];
+  const G = f => f ? GROUPS.find(g => g.field === f) : null;
+  const AI_FLAGS = [["DANGEROUS", "dangerous|unsafe", "Dangerous"], ["IMMED_INSP", "immediate inspections?|immediate|urgent inspections?", "Immediate inspection"],
+    ["TAX_DELINQ", "tax[- ]delinquent|delinquent", "Tax delinquent"], ["FOR_SALE", "for sale", "For sale"], ["USPS_VAC", "usps vacant|usps", "USPS vacant"],
+    ["OWNER_OCC", "owner[- ]occupied", "Owner occupied"], ["OPEN_CASE", "open code cases?|code cases?|code enforcement cases?", "Open code case"]];
+  const AI_ISSUES = { OVERGROWN: "overgrown(?: vegetation)?|vegetation|weeds|tall grass", DUMPING: "dumping|debris|trash|junk|litter", GRAFFITI: "graffiti",
+    BOARDED: "boarded(?:[- ]up)?|board[- ]ups?", OPEN_TRESP: "open to trespass|trespass(?:ing)?|unsecured", FIRE_DMG: "fire[- ]damaged?|fires?|burn(?:ed|t)",
+    INOP_VEH: "inoperable vehicles?|inoperable|abandoned (?:cars?|vehicles?)|junk cars?", STAND_WATR: "standing water|mosquito(?:es)?", PEST_EVID: "pests?|rodents?|rats?|infest(?:ed|ation)?|vermin",
+    BRKN_FENCE: "broken fences?|fences?|fencing" };
+  const AI_STATUS = { "Not Started": "not started|not yet started|haven't started|new cases?", "Notice Issued": "notices? issued|notice sent|notices? sent|noticed",
+    "In Progress": "in[- ]progress|underway|being worked(?: on)?", "On Hold": "on hold|paused|stalled", "Abated": "abated|fixed|remediated", "Closed - No Action": "closed - no action|closed no action|no action" };
+  const MEAS = () => [
+    ["score", "property scores?|scores?", F.score, "Property score"],
+    ["tax", "tax(?:es)? owed|back taxes|taxes|owed|owe", real("TAX_OWED"), "Taxes owed"],
+    ["mkt", "market values?|property values?|values?", real("MKT_VAL"), "Market value"],
+    ["cost", "abatement costs?|mitigation costs?|costs?|spend(?:ing)?|budget", F.cost, "Est. abatement cost"],
+    ["vac", "months? vacant|months? of vacancy|months?|vacancy", real("VACANT_MOS"), "Months vacant"],
+    ["viol", "code violations?|violations?", real("CODE_VIOL"), "Code violations"],
+    ["pts", "blight points?|points?", real("BLIGHT_PTS"), "Blight points"],
+    ["yr", "year built|age", real("YR_BUILT"), "Year built"]].filter(m => m[2]);
+  const DIMS = () => [
+    ["historic districts?", real("HIST_DIST")], ["planning areas?", F.planArea], ["owner types?", real("OWNER_TYPE")], ["owner locations?", real("OWNER_LOC")],
+    ["grades?|property grades?", F.grade], ["priorit(?:y|ies)", F.priority], ["(?:mitigation )?status(?:es)?|stages?|pipeline", F.status],
+    ["districts?", F.district], ["land uses?", F.landUse], ["occupancy", F.occupancy], ["zoning|zones?", real("ZONING")],
+    ["inspectors?", F.inspector], ["assignees?|assigned staff|assigned|staff(?: member)?s?|persons?|people|workload|caseload|who", F.assigned],
+    ["recommended actions?|actions?", F.recAction], ["construction(?: types?)?", real("CONST_TYPE")]].filter(d => d[1]);
+  const dimLabel = f => f === F.assigned ? "assigned staff" : (G(f)?.label || (C.checkboxFilters.find(x => real(x[0]) === f) || [])[1] || f).replace(" (any)", "").toLowerCase();
+  const flagLabel = f => (AI_FLAGS.find(x => real(x[0]) === f) || [])[2] || ISSUES.find(([x]) => x === f)?.[1] || f;
+  const newCrit = () => ({ sel: {}, issues: [], yes: [], ranges: [], sql: [], open: false, closed: false, overdue: false, unassigned: false, n: 0 });
+  const critEmpty = c => !Object.values(c.sel).some(v => v.length) && !c.issues.length && !c.yes.length && !c.ranges.length && !c.sql.length && !c.open && !c.closed && !c.overdue && !c.unassigned;
+
+  function aiParse(raw) {
+    const crit = newCrit();
+    let q = " " + lc(raw).replace(/[’‘]/g, "'").replace(/[?!;]/g, " ") + " ";
+    const cut = re => { const m = q.match(re); if (m) q = q.replace(m[0], " "); return m; };
+    const addSel = (g, codes) => { if (!g) return; const a = crit.sel[g.key] = crit.sel[g.key] || []; [].concat(codes).forEach(c => { if (!a.includes(c)) a.push(c); }); };
+    // number conditions, e.g. "score below 20", "more than 12 months vacant", "owe over $5k"
+    for (const [, ms, f, lab] of MEAS()) {
+      const r1 = new RegExp(`(?:${ms})\\s*(?:is|are|of|was|were)?\\s*${OPS}\\s*\\$?(\\d[\\d,]*(?:\\.\\d+)?k?)`, "i");
+      const r2 = new RegExp(`${OPS}\\s*\\$?(\\d[\\d,]*(?:\\.\\d+)?k?)\\s*(?:in\\s*|of\\s*)?(?:${ms})`, "i");
+      let m, guard = 0;
+      while ((m = q.match(r1) || q.match(r2)) && guard++ < 4) { q = q.replace(m[0], " "); const op = opOf(m[1]), v = numOf(m[2]); if (!isNaN(v)) crit.ranges.push({ f, op, v, label: `${lab} ${op} ${fmt(f, v)}` }); }
+    }
+    let m = cut(/built\s*(before|prior to|after|since|in)\s*(\d{4})/);
+    if (m && real("YR_BUILT")) { const op = /before|prior/.test(m[1]) ? "<" : m[1] === "in" ? "=" : m[1] === "since" ? ">=" : ">"; crit.ranges.push({ f: real("YR_BUILT"), op, v: +m[2], label: `Built ${m[1]} ${m[2]}` }); }
+    // how many results to list
+    m = q.match(/\b(?:top|first|worst|best|bottom|last)\s+(\d{1,2})\b/) || q.match(/\b(\d{1,2})\s+(?:worst|best|lowest|highest|most|least|properties|parcels|addresses|cases|lots|sites)\b/);
+    if (m) { crit.n = Math.min(25, Math.max(1, +m[1])); q = q.replace(m[0], m[0].replace(m[1], " ")); }
+    // due-date windows
+    if (dueIsDate()) {
+      m = cut(/\bdue\s*(?:in\s*)?(?:the\s*)?(today|tomorrow|this week|next week|this month|soon|next\s*(\d{1,3})\s*days?|within\s*(\d{1,3})\s*days?)/);
+      if (m) {
+        const t0 = todayIso(), d = new Date(t0 + "T12:00:00");
+        const days = m[2] || m[3] ? +(m[2] || m[3]) : m[1] === "today" ? 0 : m[1] === "tomorrow" ? 1 : m[1] === "this week" ? 6 - d.getDay() : m[1] === "next week" ? 13 - d.getDay() : m[1] === "this month" ? new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() : 14;
+        const from = m[1] === "tomorrow" ? addDays(t0, 1) : m[1] === "next week" ? addDays(t0, 7 - d.getDay()) : t0;
+        crit.sql.push({ sql: `(${F.due} >= DATE '${from}' AND ${F.due} <= DATE '${addDays(t0, days)}' AND ${openSQL()})`, label: "Due " + m[1].replace(/\s+/g, " ") });
+        crit.dueSort = true;
+      }
+      if (cut(/\b(overdue|past[- ]due|late|behind schedule|missed (?:the |their )?due dates?)\b/)) crit.overdue = true;
+    }
+    if (F.assigned && cut(/\b(unassigned|not assigned|no one assigned|nobody assigned|no assignee|without an? (?:assignee|owner|staff member))\b/)) crit.unassigned = true;
+    // mitigation statuses
+    const gS = G(F.status);
+    if (gS) for (const st of C.statuses) { const re = wb(AI_STATUS[st] || reEsc(lc(st))); if (cut(re)) addSel(gS, statusCodes(st)); }
+    // observed issues
+    for (const [f] of ISSUES) { const src = AI_ISSUES[String(f).toUpperCase()]; const lab = ISSUES.find(x => x[0] === f)[1]; if (cut(wb(src || reEsc(lc(lab))))) crit.issues.push(f); }
+    // yes / no flags
+    for (const [n, src] of AI_FLAGS) { const f = real(n); if (f && cut(wb(src))) crit.yes.push(f); }
+    // open / closed mitigation cases
+    if (F.status) {
+      if (cut(wb("open|active|unresolved|outstanding|still open|pending"))) crit.open = true;
+      else if (cut(wb("closed|resolved|completed|complete|done|finished"))) crit.closed = true;
+    }
+    // property grade: "grade F", "grades D and F", "F properties", "blighted"
+    const gG = G(F.grade);
+    if (gG) {
+      const codeOf = L => gG.opts.find(o => String(o.code).toUpperCase() === L.toUpperCase())?.code;
+      const take = list => list.split(/\s*(?:,|and|or|&|\/|-)\s*/).map(s => s.trim()).filter(s => /^[abcdef]$/i.test(s)).forEach(L => { const c = codeOf(L); if (c != null) addSel(gG, c); });
+      let mm;
+      while ((mm = cut(/\bgrade[sd]?\s*(?:of\s*|=\s*|:\s*|is\s*)?([a-f](?:\s*(?:,|and|or|&|\/|-)\s*[a-f])*)\b/))) take(mm[1]);
+      const rawU = " " + String(raw).replace(/[’‘]/g, "'") + " ";
+      const rU = /\b([A-F](?:\s*(?:,|and|or|&|\/)\s*[A-F])*)(?:[\s-]*(?:grades?|graded|rated|properties|parcels|lots|buildings|sites)\b|'s\b)/g;
+      while ((mm = rU.exec(rawU))) { take(mm[1]); q = q.replace(lc(mm[0]), " "); }
+      while ((mm = cut(/\b([a-f])[\s-]*(?:grade|graded|rated)\b/))) take(mm[1]);
+      gG.opts.forEach(o => { if (o.code === "__null") return; const d = GRADE_DESC.get(o.code); if (!d) return; String(d).split(/[\/·,]|\band\b/).map(s => lc(s).trim()).filter(s => s.length >= 4).forEach(p => { if (cut(wb(reEsc(p)))) addSel(gG, o.code); }); });
+    }
+    // priority: "critical", "high priority", "priority 1", "P1"
+    const gP = G(F.priority);
+    if (gP) for (const o of gP.opts) {
+      if (o.code === "__null") continue;
+      const nm = String(o.name), word = lc(nm.replace(/^\s*\d+\s*[-–:.]\s*/, "")).trim(), num = (nm.match(/^\s*(\d+)/) || [])[1];
+      if (word.length >= 3 && cut(wb(reEsc(word) + "(?:\\s*-?\\s*priorit(?:y|ies))?"))) addSel(gP, o.code);
+      if (num && cut(wb(`priority\\s*(?:of\\s*|level\\s*)?${num}|p${num}`))) addSel(gP, o.code);
+    }
+    // any other attribute value typed in the question (district, land use, occupancy, staff…)
+    const skip = new Set([F.grade, F.priority, F.status, ...AI_FLAGS.map(x => real(x[0]))]);
+    const cands = [];
+    GROUPS.forEach(g => {
+      if (g.key === "__issues" || skip.has(g.field) || !g.opts) return;
+      g.opts.forEach(o => {
+        if (o.code === "__null" || typeof o.name !== "string") return;
+        const nm = lc(o.name).trim(); if (nm.length >= 4) cands.push([nm, g, o, 3]);
+        if (/ \/ | - /.test(nm)) nm.split(/ \/ | - /).map(s => s.trim()).filter(s => s.length >= 6).forEach(s => cands.push([s, g, o, 2]));
+        if (g.field === F.assigned || g.field === F.inspector) nm.split(/\s+/).filter(s => s.length >= 4 && /^[a-z'.-]+$/.test(s)).forEach(s => cands.push([s, g, o, g.field === F.assigned ? 1 : 0]));
+      });
+    });
+    const inspectCtx = /inspect/.test(lc(raw));
+    cands.sort((a, b) => (b[3] - a[3]) || (b[0].length - a[0].length) || ((a[1].field === F.inspector) === inspectCtx ? -1 : 1));
+    for (const [s, g, o] of cands) if (cut(wb(reEsc(s)))) addSel(g, o.code);
+    return crit;
+  }
+
+  function critSQL(crit, base) {
+    const c = [];
+    if (base && base !== "1=1") c.push(`(${base})`);
+    for (const [k, v] of Object.entries(crit.sel)) {
+      const g = GROUPS.find(x => x.key === k); if (!g || !v.length) continue;
+      const nn = v.filter(x => x !== "__null"), p = [];
+      if (nn.length) p.push(`${g.field} IN (${nn.map(x => lit(g.field, x)).join(",")})`);
+      if (v.includes("__null")) p.push(blankSQL(g.field));
+      c.push("(" + p.join(" OR ") + ")");
+    }
+    crit.issues.forEach(f => c.push(yesSQL(f)));
+    crit.yes.forEach(f => c.push(yesSQL(f)));
+    crit.ranges.forEach(r => c.push(`${r.f} ${r.op} ${Number(r.v)}`));
+    if (crit.open) c.push(openSQL());
+    if (crit.closed && F.status) c.push(`${F.status} IN (${C.closedStatuses.map(s => lit(F.status, s)).join(",")})`);
+    if (crit.overdue) c.push(overdueSQL());
+    if (crit.unassigned && F.assigned) c.push(`(${blankSQL(F.assigned)} AND ${openSQL()})`);
+    crit.sql.forEach(x => c.push(x.sql));
+    return c.length ? c.join(" AND ") : "1=1";
+  }
+  function critLabels(crit) {
+    const L = [];
+    for (const [k, v] of Object.entries(crit.sel)) {
+      const g = GROUPS.find(x => x.key === k); if (!g || !v.length) continue;
+      const names = [...new Set(v.map(x => x === "__null" ? (g.field === F.status ? null : "(blank)") : (g.opts.find(o => o.code === x)?.name ?? String(x))).filter(Boolean))];
+      L.push(`${g.label.replace(" (any)", "")}: ${names.join(" or ")}`);
+    }
+    crit.issues.forEach(f => L.push(flagLabel(f)));
+    crit.yes.forEach(f => L.push(flagLabel(f)));
+    crit.ranges.forEach(r => L.push(r.label));
+    if (crit.open) L.push("Open cases"); if (crit.closed) L.push("Closed cases");
+    if (crit.overdue) L.push("Past due"); if (crit.unassigned) L.push("Unassigned");
+    crit.sql.forEach(x => L.push(x.label));
+    return L;
+  }
+  function mergeCrit(a, b) {
+    const c = JSON.parse(JSON.stringify(a));
+    for (const [k, v] of Object.entries(b.sel)) if (v.length) c.sel[k] = v.slice();
+    b.issues.forEach(f => c.issues.includes(f) || c.issues.push(f));
+    b.yes.forEach(f => c.yes.includes(f) || c.yes.push(f));
+    b.ranges.forEach(r => { c.ranges = c.ranges.filter(x => !(x.f === r.f && x.op[0] === r.op[0])); c.ranges.push(r); });
+    b.sql.forEach(x => { c.sql = c.sql.filter(y => y.label.slice(0, 3) !== x.label.slice(0, 3)); c.sql.push(x); });
+    if (b.open || b.closed) { c.open = b.open; c.closed = b.closed; }
+    c.overdue = c.overdue || b.overdue; c.unassigned = c.unassigned || b.unassigned;
+    c.n = b.n || c.n; c.dueSort = b.dueSort || c.dueSort;
+    return c;
+  }
+
+  // put the assistant's criteria on the map, table, filters and dashboard
+  function aiApply(crit) {
+    if (!$("aiScope").checked) clearState();
+    for (const [k, v] of Object.entries(crit.sel)) { const a = S.sel[k] = S.sel[k] || []; v.forEach(x => a.includes(x) || a.push(x)); }
+    const ig = GROUPS.find(g => g.key === "__issues");
+    if (crit.issues.length === 1 && ig) { const a = S.sel.__issues = S.sel.__issues || []; a.includes(crit.issues[0]) || a.push(crit.issues[0]); }
+    else crit.issues.forEach(f => S.yes.includes(f) || S.yes.push(f));
+    crit.yes.forEach(f => S.yes.includes(f) || S.yes.push(f));
+    if (crit.overdue) S.overdue = true;
+    if (crit.unassigned) S.unassigned = true;
+    const gS = G(F.status);
+    if ((crit.open || crit.closed) && gS && !(crit.sel[gS.key] || []).length) {
+      const a = S.sel[gS.key] = S.sel[gS.key] || [];
+      const codes = crit.open ? gS.opts.map(o => o.code).filter(c => !C.closedStatuses.includes(c)) : C.closedStatuses.filter(c => gS.opts.some(o => o.code === c));
+      codes.forEach(c => a.includes(c) || a.push(c));
+    }
+    const rest = [], restL = [];
+    crit.ranges.forEach(r => {
+      if (RANGES.some(x => x.field === r.f) && (r.op === ">=" || r.op === "<=")) { S.range[r.f] = S.range[r.f] || {}; S.range[r.f][r.op === ">=" ? "min" : "max"] = r.v; }
+      else { rest.push(`${r.f} ${r.op} ${Number(r.v)}`); restL.push(r.label); }
+    });
+    crit.sql.forEach(x => { rest.push(x.sql); restL.push(x.label); });
+    if (rest.length) S.ai = S.ai && $("aiScope").checked ? { sql: `(${S.ai.sql}) AND ${rest.join(" AND ")}`, label: S.ai.label + " · " + restL.join(" · ") } : { sql: rest.join(" AND "), label: restL.join(" · ") };
+    S.preset = -1; syncUI();
+    const mapTab = document.querySelector('nav [data-v="map"]');
+    if (currentView !== "map" && mapTab) mapTab.click(); else refresh();
+    toast("Filters updated from the assistant");
+  }
+  function goProperty(oid) {
+    const mapTab = document.querySelector('nav [data-v="map"]');
+    if (currentView !== "map" && mapTab) mapTab.click();
+    select(oid, true);
+  }
+
+  // ---------- answer builders ----------
+  const act = (label, fn, cls) => { const id = "a" + (++AI.n); AI.acts.set(id, fn); return `<button type="button" class="${cls || "aia"}" data-act="${id}">${label}</button>`; };
+  const pills = crit => { const L = critLabels(crit); return L.length ? `<div class="aipl">${L.map(l => `<span>${esc(l)}</span>`).join("")}</div>` : ""; };
+  const bars = (items, max) => `<div class="aibars">${items.map(i => act(`<span class="l" title="${esc(i.label)}">${esc(i.label)}</span><span class="t"><i style="width:${Math.max(2, Math.round(i.value / (max || 1) * 100))}%;background:${i.color || "var(--brand2)"}"></i></span><span class="n">${esc(i.text ?? fnum(i.value))}</span>`, i.fn, "aibr")).join("")}</div>`;
+  const B = s => `<b>${esc(s)}</b>`;
+  const scopeNote = () => $("aiScope").checked && where() !== "1=1" ? `<p class="ains">Answer limited to your current filters.</p>` : "";
+
+  async function aiCount(crit, base) {
+    const w = critSQL(crit, base);
+    const [n, total] = await Promise.all([count(w), count(base)]);
+    const L = critLabels(crit);
+    if (!L.length) return { html: `<p>There are ${B(fnum(total))} surveyed properties${base !== "1=1" ? " in your current filters" : ""}.</p><p>Ask me to narrow it down — for example by grade, priority, mitigation status or issue.</p>`, follow: ["Break them down by grade", "Top 5 worst properties", "Give me an overview"] };
+    let html = `<p>${B(fnum(n))} ${n === 1 ? "property matches" : "properties match"} — ${pct(n, total)}% of ${fnum(total)}.</p>${pills(crit)}`;
+    if (n > 1) {
+      const dim = !(crit.sel[F.grade] || []).length && F.grade ? F.grade : (!(crit.sel[F.priority] || []).length && F.priority ? F.priority : null);
+      if (dim) try {
+        const rows = (await grouped(w, [dim])).filter(a => a[dim] != null && a[dim] !== "").sort((a, b) => N(b) - N(a));
+        if (rows[0]) html += `<p class="aiins">${pct(N(rows[0]), n) > 50 ? "Most are" : "The largest group is"} ${B(labelOf(dim, rows[0][dim]))} (${pct(N(rows[0]), n)}%).</p>`;
+      } catch (e) { }
+    }
+    html += `<div class="aiacts">${n ? act("Show on map", () => aiApply(crit)) + act("List them", () => aiRun("List the worst 10 of those", true), "aia s") : ""}</div>`;
+    return { html, crit, follow: n ? ["Break those down by priority", "What are the most common issues for those?", "Average score of those"] : ["Give me an overview"] };
+  }
+
+  async function aiList(crit, base, t, meas) {
+    const w = critSQL(crit, base), n = crit.n || 5;
+    let f = F.score, dir = "ASC", why = "lowest property score";
+    if (crit.dueSort || /\b(due soon|next due|upcoming|soonest)\b/.test(t)) { f = F.due; dir = "ASC"; why = "due date"; }
+    else if (meas && meas[2] !== F.score) { f = meas[2]; dir = /\b(least|lowest|smallest|fewest|newest)\b/.test(t) ? "ASC" : "DESC"; why = (dir === "DESC" ? "highest " : "lowest ") + meas[3].toLowerCase(); if (meas[0] === "yr") { dir = /\b(newest|latest|most recent)\b/.test(t) ? "DESC" : "ASC"; why = dir === "ASC" ? "oldest" : "newest"; } }
+    else if (/\b(best|highest|top[- ]rated|healthiest|good)\b/.test(t) && !/\bworst\b/.test(t)) { dir = "DESC"; why = "highest property score"; }
+    if (!f) f = F.address || OID;
+    const where2 = f === F.due ? `(${w}) AND ${F.due} IS NOT NULL` : `(${w}) AND ${f} IS NOT NULL`;
+    const out = [...new Set([OID, F.address, F.grade, F.score, F.priority, F.status, F.due, f].filter(Boolean))];
+    const [r, total] = await Promise.all([ql.queryFeatures({ where: where2, outFields: out, orderByFields: [`${f} ${dir}`], num: n, returnGeometry: false }), count(w)]);
+    if (!r.features.length) return { html: `<p>No properties match${critLabels(crit).length ? " those criteria" : ""}.</p>${pills(crit)}`, crit };
+    const items = r.features.map(x => { const a = x.attributes; const extra = f !== F.score && f !== F.address && f !== OID ? ` · ${f === F.due ? "Due " : ""}${esc(fmt(f, a[f]))}` : "";
+      return act(`<span class="ad">${esc(a[F.address] ?? ("#" + a[OID]))}</span><span class="mt">${F.grade ? badge(F.grade, a[F.grade]) : ""}${F.score ? ` Score ${esc(fmt(F.score, a[F.score]))}` : ""}${F.priority ? ` · ${esc(labelOf(F.priority, a[F.priority]))}` : ""}${extra}</span>`, () => goProperty(a[OID]), "aili"); }).join("");
+    return { html: `<p>${r.features.length < total ? `Top ${r.features.length} of ${B(fnum(total))}` : `All ${B(fnum(total))}`} by ${esc(why)}:</p>${pills(crit)}<div class="ailist">${items}</div><div class="aiacts">${act("Show all on map", () => aiApply(crit))}</div>`, crit,
+      follow: ["Break those down by mitigation status", "How many of those are unassigned?"] };
+  }
+
+  async function aiDim(crit, base, dim, meas, aggType, low) {
+    const w = critSQL(crit, base);
+    const stats = [{ statisticType: "count", onStatisticField: OID, outStatisticFieldName: "n" }];
+    if (meas) stats.push({ statisticType: aggType || "avg", onStatisticField: meas[2], outStatisticFieldName: "m" });
+    const r = await ql.queryFeatures({ where: w, groupByFieldsForStatistics: [dim], outStatistics: stats });
+    let rows = r.features.map(x => x.attributes);
+    if (dim === F.status) { const mp = new Map(); rows.forEach(a => { const k = statusKey(a[dim]); const o = mp.get(k) || { [dim]: k, n: 0, m: 0 }; o.n += N(a); o.m += (pick(a, "m") || 0) * (aggType === "sum" ? 1 : N(a)); mp.set(k, o); }); rows = [...mp.values()].map(o => ({ ...o, m: aggType === "sum" ? o.m : o.n ? o.m / o.n : 0 })); }
+    if (!rows.length) return { html: `<p>No properties match.</p>${pills(crit)}`, crit };
+    const g = G(dim), order = dim === F.status ? C.statuses : g?.opts?.map(o => o.code);
+    const ordered = [F.grade, F.priority, F.status].includes(dim) && order;
+    rows.sort((a, b) => ordered ? (order.indexOf(a[dim]) + 999 * (order.indexOf(a[dim]) < 0)) - (order.indexOf(b[dim]) + 999 * (order.indexOf(b[dim]) < 0)) : (meas ? (pick(b, "m") || 0) - (pick(a, "m") || 0) : N(b) - N(a)) * (low ? -1 : 1));
+    const more = rows.length > 12 ? rows.length - 12 : 0; rows = rows.slice(0, 12);
+    const val = a => meas ? (pick(a, "m") || 0) : N(a), max = Math.max(...rows.map(val));
+    const total = rows.reduce((s, a) => s + N(a), 0);
+    const items = rows.map(a => { const v = a[dim], blank = v == null || v === "";
+      const label = dim === F.status ? v : blank ? (dim === F.assigned ? "Unassigned" : "(blank)") : labelOf(dim, v);
+      const codes = dim === F.status ? statusCodes(v) : [blank ? "__null" : v];
+      return { label, value: val(a), text: meas ? fmt(meas[2], val(a)) + ` · ${fnum(N(a))}` : `${fnum(N(a))} · ${pct(N(a), total)}%`, color: dim === F.status ? (STATUS_COLORS[v] || "#5b6670") : [F.grade, F.priority].includes(dim) ? colorFor(dim, v) : null,
+        fn: () => { const c = JSON.parse(JSON.stringify(crit)); if (g) c.sel[g.key] = codes; aiApply(c); } }; });
+    const what = meas ? `${aggType === "sum" ? "Total" : "Average"} ${meas[3].toLowerCase()} by ${dimLabel(dim)}` : `Properties by ${dimLabel(dim)}`;
+    const top = [...rows].sort((a, b) => (val(b) - val(a)) * (low ? -1 : 1))[0];
+    const insight = !ordered && top ? `<p class="aiins">${B(dim === F.status ? top[dim] : (top[dim] == null || top[dim] === "") ? (dim === F.assigned ? "Unassigned" : "(blank)") : labelOf(dim, top[dim]))} ${meas ? (low ? "is lowest" : "is highest") : low ? `has the fewest (${fnum(N(top))})` : `has the most (${fnum(N(top))})`}.</p>` : "";
+    return { html: `<p>${esc(what)}${critLabels(crit).length ? " for:" : ":"}</p>${pills(crit)}${bars(items, max)}${more ? `<p class="ains">+${more} more not shown.</p>` : ""}${insight}<p class="ains">Click a bar to put it on the map.</p>`, crit,
+      follow: dim === F.priority ? ["Break those down by mitigation status", "Top 5 worst properties"] : ["Break those down by priority", "What are the most common issues?"] };
+  }
+
+  async function aiIssues(crit, base) {
+    const w = critSQL(crit, base);
+    if (!ISSUES.length) return { html: "<p>This layer doesn't have observed-issue fields.</p>" };
+    const [n, ...cs] = await Promise.all([count(w), ...ISSUES.map(([f]) => count(`(${w}) AND ${yesSQL(f)}`))]);
+    const items = ISSUES.map(([f, l], i) => ({ label: l, value: cs[i], text: `${fnum(cs[i])} · ${pct(cs[i], n)}%`, fn: () => { const c = JSON.parse(JSON.stringify(crit)); c.issues = [f]; aiApply(c); } })).sort((a, b) => b.value - a.value).filter(i => i.value > 0);
+    if (!items.length) return { html: `<p>None of the ${fnum(n)} matching properties have an observed issue recorded.</p>${pills(crit)}`, crit };
+    return { html: `<p>Most common observed issues across ${B(fnum(n))} properties:</p>${pills(crit)}${bars(items, items[0].value)}<p class="aiins">${B(items[0].label)} is the most frequent (${pct(items[0].value, n)}% of properties).</p>`, crit,
+      follow: [`How many critical properties have ${lc(items[0].label)}?`, "Top 5 worst properties"] };
+  }
+
+  async function aiAgg(crit, base, meas, type) {
+    const w = critSQL(crit, base);
+    const [v, n] = await Promise.all([statOf(w, meas[2], type), count(w)]);
+    const word = type === "sum" ? "Total" : type === "max" ? "Highest" : type === "min" ? "Lowest" : "Average";
+    const val = type === "avg" && !C.moneyFields.includes(meas[2]) ? Number(v || 0).toFixed(1) : fmt(meas[2], v || 0);
+    let extra = "";
+    if (type === "sum" && meas[2] === F.cost && n) extra = `<p class="aiins">That's about ${B(fmt(meas[2], (v || 0) / n))} per property.</p>`;
+    return { html: `<p>${word} ${esc(meas[3].toLowerCase())}: ${B(val)}</p><p class="ains">Across ${fnum(n)} properties.</p>${pills(crit)}`, crit,
+      follow: [`${type === "sum" ? "Total" : "Average"} ${lc(meas[3])} by grade`, `${type === "sum" ? "Total" : "Average"} ${lc(meas[3])} by priority`] };
+  }
+
+  async function aiOverview(base) {
+    const w = base, gG = G(F.grade), gP = G(F.priority);
+    const worstG = gG?.opts.filter(o => o.code !== "__null").at(-1), worstP = gP?.opts.filter(o => o.code !== "__null").at(-1);
+    const z = Promise.resolve(null), dang = real("DANGEROUS");
+    const [total, open, over, unas, avg, nG, nP, nD, critUn] = await Promise.all([count(w),
+      F.status ? count(`(${w}) AND ${openSQL()}`) : z, dueIsDate() ? count(`(${w}) AND ${overdueSQL()}`) : z,
+      F.assigned && F.status ? count(`(${w}) AND ${blankSQL(F.assigned)} AND ${openSQL()}`) : z, F.score ? statOf(w, F.score, "avg") : z,
+      worstG ? count(`(${w}) AND ${F.grade} = ${lit(F.grade, worstG.code)}`) : z, worstP ? count(`(${w}) AND ${F.priority} = ${lit(F.priority, worstP.code)}`) : z,
+      dang ? count(`(${w}) AND ${yesSQL(dang)}`) : z,
+      worstP && F.assigned && F.status ? count(`(${w}) AND ${F.priority} = ${lit(F.priority, worstP.code)} AND ${blankSQL(F.assigned)} AND ${openSQL()}`) : z]);
+    const li = [`${B(fnum(total))} surveyed properties${avg != null ? `, average score ${B(Number(avg).toFixed(1))}` : ""}`];
+    if (nG != null) li.push(`${B(fnum(nG))} graded ${esc(worstG.name)} (${pct(nG, total)}%)`);
+    if (nP != null) li.push(`${B(fnum(nP))} at ${esc(worstP.name)} priority`);
+    if (nD != null) li.push(`${B(fnum(nD))} flagged dangerous`);
+    if (open != null) li.push(`${B(fnum(open))} open mitigation cases${unas != null ? `, ${B(fnum(unas))} unassigned` : ""}`);
+    if (over != null) li.push(`${B(fnum(over))} past due`);
+    let rec = "";
+    if (critUn) { const c = newCrit(); c.sel[gP.key] = [worstP.code]; c.unassigned = true; rec = `<p class="aiins">Suggested next step: assign the ${B(fnum(critUn))} ${esc(lc(worstP.name.replace(/^\s*\d+\s*[-–:.]\s*/, "")))} open cases that don't have an owner yet.</p><div class="aiacts">${act("Show those cases", () => aiApply(c))}</div>`; }
+    else if (over) { const c = newCrit(); c.overdue = true; rec = `<p class="aiins">Suggested next step: follow up on the ${B(fnum(over))} past-due cases.</p><div class="aiacts">${act("Show past-due cases", () => aiApply(c))}</div>`; }
+    return { html: `<p>Here's where things stand${base !== "1=1" ? " for your current filters" : ""}:</p><ul class="aiul">${li.map(x => `<li>${x}</li>`).join("")}</ul>${rec}`,
+      follow: ["Break down open cases by priority", "What are the most common issues?", "Top 5 worst properties"] };
+  }
+
+  async function aiProperty(oid) {
+    const r = await ql.queryFeatures({ objectIds: [oid], outFields: ["*"], returnGeometry: false });
+    const a = r.features[0]?.attributes; if (!a) return { html: "<p>I couldn't load that property.</p>" };
+    const iss = ISSUES.filter(([f]) => isYes(a[f])).map(([, l]) => l);
+    const flags = AI_FLAGS.map(x => [real(x[0]), x[2]]).filter(([f]) => f && isYes(a[f])).map(([, l]) => l);
+    const row = (l, v) => v == null || v === "" || v === "—" ? "" : `<dt>${esc(l)}</dt><dd>${v}</dd>`;
+    const overdue = dueIsDate() && a[F.due] && !isClosed(a) && new Date(a[F.due]) < new Date(todayIso() + "T00:00:00");
+    return { html: `<p>${B(a[F.address] ?? "Property #" + oid)}</p><dl class="aidl">${row("Grade", F.grade ? badge(F.grade, a[F.grade]) : "")}${row("Score", F.score ? esc(fmt(F.score, a[F.score])) : "")}${row("Priority", F.priority && a[F.priority] != null ? esc(labelOf(F.priority, a[F.priority])) : "")}${row("Recommended", F.recAction && a[F.recAction] ? esc(fmt(F.recAction, a[F.recAction])) : "")}${row("Status", F.status ? esc(statusKey(a[F.status])) : "")}${row("Assigned", F.assigned ? esc(a[F.assigned] || "Unassigned") : "")}${row("Due", F.due && a[F.due] ? esc(fmt(F.due, a[F.due])) + (overdue ? ' <span class="aiod">Past due</span>' : "") : "")}${row("Owner", F.owner && a[F.owner] ? esc(a[F.owner]) : "")}${row("Flags", flags.length ? esc(flags.join(", ")) : "")}${row("Issues", iss.length ? esc(iss.join(", ")) : "None recorded")}</dl><div class="aiacts">${act("Open on map", () => goProperty(oid))}</div>` };
+  }
+
+  const AI_SUGGEST = ["How many properties are grade F?", "Top 5 worst properties", "Break down open cases by priority", "What are the most common issues?", "How many critical cases are unassigned?", "Give me an overview"];
+  function aiHelp() {
+    return { html: `<p>I answer questions using the live survey and mitigation data. Try things like:</p><ul class="aiul">
+      <li><b>Counts</b>: "How many D and F properties are vacant?"</li><li><b>Lists</b>: "Top 10 worst properties in Downtown Core"</li>
+      <li><b>Breakdowns</b>: "Open cases by status" or "Average score by land use"</li><li><b>Issues</b>: "Most common issues for critical properties"</li>
+      <li><b>Workload</b>: "Who has the most open cases?" or "What's due this week?"</li><li><b>Totals</b>: "Total abatement cost for open cases"</li>
+      <li><b>A property</b>: "Tell me about 955 E Madison"</li><li><b>Follow-ups</b>: "What about grade D?" or "Of those, how many are unassigned?"</li></ul>
+      <p class="ains">Click <b>Show on map</b> on any answer to apply it as filters.</p>`, follow: AI_SUGGEST.slice(0, 3) };
+  }
+
+  async function aiAnswer(raw, forceFollow) {
+    const t = " " + lc(raw).replace(/[’‘]/g, "'").replace(/[?!.]+(\s|$)/g, " ").trim() + " ";
+    if (!OID) return { html: "<p>The survey data is still loading. Try again in a moment.</p>" };
+    const base = $("aiScope").checked ? where() : "1=1";
+    if (/^ (hi|hello|hey|howdy|good (morning|afternoon|evening)|thanks|thank you)\b/.test(t) && t.trim().split(/\s+/).length <= 4)
+      return /thank/.test(t) ? { html: "<p>You're welcome! Anything else?</p>", follow: AI_SUGGEST.slice(0, 3) } : { html: "<p>Hi! What would you like to know about the blight surveys?</p>", follow: AI_SUGGEST.slice(0, 4) };
+    if (/\b(help|what can you do|what do you do|how do (i|you) use|what can i ask|examples?)\b/.test(t)) return aiHelp();
+    if (/\b(clear|reset|remove)\b.*\bfilters?\b|^ (clear|reset) $/.test(t)) { clearState(); syncUI(); refresh(); return { html: "<p>Done. All filters are cleared.</p>" }; }
+    if (/\b(this|selected|current|that) (property|parcel|one|site|address)\b/.test(t)) return selected != null ? aiProperty(selected) : { html: "<p>Select a property on the map or in the table first, then ask me about it.</p>" };
+    // a street address, e.g. "tell me about 955 E Madison"
+    const am = t.match(/(?:^ |\babout |\bat |\bon |\bfind |\blook ?up |\bwhere is |\bdetails (?:for|on) |\binfo (?:for|on) )(\d{1,6})\s+((?:[nsew]\.?\s+)?([a-z][a-z.'-]{2,}))/);
+    const stopW = /^(properties|property|parcels|cases|case|months?|days?|years?|points?|violations?|worst|best|highest|lowest|most|least|priority|grade|critical|addresses|lots|percent|of)$/;
+    if (am && F.address && !stopW.test(am[3])) {
+      const words = am[2].split(/\s+/).filter(s => s.length > 1 && !/^[nsew]\.?$/.test(s));
+      const r = await ql.queryFeatures({ where: `UPPER(${F.address}) LIKE '${sq(am[1])} %${sq((words[0] || "").toUpperCase())}%'`, outFields: [OID, F.address], returnGeometry: false, num: 8 });
+      if (r.features.length === 1) return aiProperty(r.features[0].attributes[OID]);
+      if (r.features.length > 1) return { html: `<p>I found ${r.features.length} matching addresses:</p><div class="ailist">${r.features.map(x => act(`<span class="ad">${esc(x.attributes[F.address])}</span>`, () => goProperty(x.attributes[OID]), "aili")).join("")}</div>` };
+      return { html: `<p>I couldn't find a surveyed property at "${esc(am[1] + " " + am[2])}". Check the spelling or try the search box at the top.</p>` };
+    }
+    const follow = !!AI.last && (forceFollow || /^ (and|what about|how about|of (those|them|these)|among (those|them)|now|only|same|just)\b|\b(those|them|these ones|of these)\b/.test(t));
+    let crit = aiParse(raw);
+    if (follow && critEmpty(crit) && G(F.grade)) { const lm = String(raw).match(/(?:what about|how about|and|or|only)\s+(?:grades?\s+)?([A-Fa-f])(?:'?s)?\s*[?.!]*\s*$/); const gG = G(F.grade), code = lm && gG.opts.find(o => String(o.code).toUpperCase() === lm[1].toUpperCase())?.code; if (code != null) crit.sel[gG.key] = [code]; }
+    if (follow) crit = mergeCrit(AI.last.crit, crit);
+    const measFind = () => { let best = null; for (const m of MEAS()) { const x = t.match(wb(m[1])); if (x && (!best || x.index < best.i)) best = { i: x.index, m }; } return best?.m || null; };
+    const meas = measFind();
+    // group-by dimension
+    let dim = null;
+    const gk = t.match(/\b(by|per|across|for each|each|breakdown|broken down|break (?:it |them |those |that )?down|distribution|split|grouped|group)\b/);
+    if (gk) { const after = t.slice(gk.index + gk[0].length); let best = null; for (const [src, f] of DIMS()) { const x = after.match(wb(src)); if (x && (!best || x.index < best.i || (x.index === best.i && x[0].length > best.len))) best = { i: x.index, len: x[0].length, f }; } dim = best?.f || null; }
+    if (!dim && /\b(most|least|fewest|highest|lowest|biggest|largest)\b/.test(t)) { const wm = t.match(/\b(?:which|what)\s+/); if (wm) { const after = t.slice(wm.index + wm[0].length); for (const [src, f] of DIMS()) { const x = after.match(new RegExp("^(?:" + src + ")\\b")); if (x) { dim = f; break; } } } }
+    if (!dim && F.assigned && /\b(who has|who's got|workload|caseload|most cases|staff load)\b/.test(t)) { dim = F.assigned; if (F.status && !crit.closed) crit.open = true; }
+    let aggType = /\b(average|avg|mean|typical)\b/.test(t) ? "avg" : /\b(total|sum|combined|how much|altogether|overall cost)\b/.test(t) ? "sum" : null;
+    let intent;
+    if (/\b(summary|overview|summarize|snapshot|status report|big picture|how are we doing|how're we doing|where do things stand|state of things)\b/.test(t) && critEmpty(crit)) intent = "overview";
+    else if (dim) intent = "dim";
+    else if (/\b(issues?|problems?|observed|conditions found|violations found)\b/.test(t) && !/\bno issues\b/.test(t)) intent = "issues";
+    else if (aggType && (meas || aggType === "avg")) intent = "agg";
+    else if (/\b(list|which|what are the|name the|top|worst|best|lowest|highest|most|least|oldest|newest|longest|biggest|largest|due soon|next due|upcoming|soonest|addresses)\b/.test(t) || crit.n || crit.dueSort) intent = "list";
+    else if (/\b(how many|count|number of|total number|what percent|percentage|how much of)\b/.test(t)) intent = "count";
+    else if (follow && AI.last.intent && !critEmpty(crit)) { intent = AI.last.intent; dim = dim || AI.last.dim; aggType = aggType || AI.last.aggType; }
+    else if (!critEmpty(crit)) intent = "count";
+    else return { html: `<p>I'm not sure how to answer that yet. I can count, list, rank and break down properties using the survey and mitigation fields, then put the results on the map.</p>`, follow: AI_SUGGEST.slice(0, 4) };
+    const showIt = /\b(show|map|display|highlight|filter|zoom|plot)\b/.test(t) && intent !== "overview";
+    const useMeas = meas || (intent === "agg" ? MEAS().find(m => m[0] === "score") : null) || (follow && AI.last.meas) || null;
+    let res;
+    if (intent === "overview") res = await aiOverview(base);
+    else if (intent === "dim") res = await aiDim(crit, base, dim, aggType ? useMeas : null, aggType, /\b(lowest|least|fewest|smallest)\b/.test(t));
+    else if (intent === "issues") res = await aiIssues(crit, base);
+    else if (intent === "agg") res = useMeas ? await aiAgg(crit, base, useMeas, aggType) : await aiCount(crit, base);
+    else if (intent === "list") res = await aiList(crit, base, t, meas);
+    else res = await aiCount(crit, base);
+    if (showIt && !critEmpty(crit)) { aiApply(crit); res.html += `<p class="ains">I've applied this to the map, table and filters.</p>`; }
+    AI.last = { crit, intent, dim, aggType, meas: useMeas };
+    res.html = scopeNote() + res.html;
+    return res;
+  }
+
+  // ---------- chat UI ----------
+  function aiMsg(who, html) {
+    const log = $("aiLog"), d = document.createElement("div");
+    d.className = "aim " + who; d.innerHTML = who === "me" ? `<div class="aibb">${esc(html)}</div>` : `<span class="aiav" aria-hidden="true">${AI_ICON}</span><div class="aibb">${html}</div>`;
+    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+  }
+  function aiSuggest(list) { $("aiSug").innerHTML = (list || []).map(s => `<button type="button" class="aisg">${esc(s)}</button>`).join(""); }
+  async function aiRun(text, forceFollow) {
+    text = String(text || "").trim(); if (!text || AI.busyNow) return;
+    AI.busyNow = true; $("aiSend").disabled = true; aiSuggest([]);
+    aiMsg("me", text);
+    const typing = aiMsg("bot", `<span class="aidots" aria-label="Thinking"><i></i><i></i><i></i></span>`);
+    const t0 = Date.now(); let res;
+    try { res = await aiAnswer(text, forceFollow); } catch (e) { console.error(e); res = { html: `<p>Sorry, I couldn't run that query. ${esc(e.message || "")}</p>`, follow: AI_SUGGEST.slice(0, 3) }; }
+    await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));
+    typing.remove(); aiMsg("bot", res.html); aiSuggest(res.follow);
+    AI.busyNow = false; $("aiSend").disabled = false;
+  }
+  const AI_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2.5l1.6 4.4a4 4 0 0 0 2.5 2.5L18.5 11l-4.4 1.6a4 4 0 0 0-2.5 2.5L10 19.5l-1.6-4.4a4 4 0 0 0-2.5-2.5L1.5 11l4.4-1.6a4 4 0 0 0 2.5-2.5zM18.5 14l.8 2.2a2 2 0 0 0 1.2 1.2l2.2.8-2.2.8a2 2 0 0 0-1.2 1.2l-.8 2.2-.8-2.2a2 2 0 0 0-1.2-1.2l-2.2-.8 2.2-.8a2 2 0 0 0 1.2-1.2z"/></svg>`;
+  function aiOpen(on) {
+    const p = $("aiPanel"), fab = $("aiFab");
+    p.hidden = !on; fab.setAttribute("aria-expanded", String(on)); fab.classList.toggle("off", on);
+    document.body.classList.toggle("ai-on", on);
+    if (on) {
+      if (!AI.greeted) { AI.greeted = true; aiMsg("bot", `<p>Hi${$("user").textContent ? " " + esc($("user").textContent.split(" ")[0]) : ""}! I'm your <b>Blight Assistant</b>.</p><p>Ask me about the survey results and mitigation cases: counts, worst properties, breakdowns, overdue work and more. I can also put any answer on the map.</p>`); aiSuggest(AI_SUGGEST); }
+      setTimeout(() => $("aiIn").focus(), 30);
+    } else fab.focus();
+  }
+  $("aiFab").addEventListener("click", () => aiOpen(true));
+  $("aiMin").addEventListener("click", () => aiOpen(false));
+  $("aiNew").addEventListener("click", () => { $("aiLog").innerHTML = ""; AI.last = null; AI.acts.clear(); AI.greeted = false; aiOpen(true); });
+  $("aiPanel").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); aiOpen(false); } });
+  $("aiForm").addEventListener("submit", e => { e.preventDefault(); const v = $("aiIn").value; $("aiIn").value = ""; $("aiIn").style.height = ""; aiRun(v); });
+  $("aiIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("aiForm").requestSubmit ? $("aiForm").requestSubmit() : $("aiForm").dispatchEvent(new Event("submit", { cancelable: true })); } });
+  $("aiIn").addEventListener("input", e => { e.target.style.height = ""; e.target.style.height = Math.min(110, e.target.scrollHeight) + "px"; });
+  $("aiSug").addEventListener("click", e => { const b = e.target.closest(".aisg"); if (b) aiRun(b.textContent); });
+  $("aiLog").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) { const fn = AI.acts.get(b.dataset.act); if (fn) fn(); } });
+
 
   // ---------- start ----------
   (async () => {
